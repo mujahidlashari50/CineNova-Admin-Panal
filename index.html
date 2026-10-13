@@ -1055,6 +1055,7 @@ td, th, .card, #content {
     <div class="nav-section-title">System</div>
     <div class="nav-item" id="nav-tmdb" onclick="show('tmdb')">🔍 TMDB Auto Fill</div>
     <div class="nav-item" id="nav-autoimport" onclick="show('autoimport')">🤖 Auto Import</div>
+    <div class="nav-item" id="nav-livesearch" onclick="show('livesearch');setTimeout(function(){var i=document.getElementById('ls-q');if(i)i.focus();},200);" style="color:#4ade80;">🔍 Live Search</div>
     <div class="nav-item" id="nav-ffimport" onclick="show('ffimport')" style="color:#f59e0b;">⚡ HDFun / MMSHD</div>
     <div class="nav-item" id="nav-hdauto" onclick="show('hdauto')" style="color:#4ade80;">🔁 HDFun Auto-Import <span class="nav-count" id="hdauto-nav-count" style="background:#4ade80;">NEW</span></div>
     <div class="nav-item" id="nav-mssearch" onclick="show('mssearch')" style="color:#38bdf8;">🔎 Movie Search (HDFun / MMSHD)</div>
@@ -1652,6 +1653,15 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
       <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.82rem;color:#7dd3fc;line-height:1.55;">
         💡 <strong>TMDB se aane wali / new movies</strong> (library nahi). Card pe click = website Home pe show. User poster pe click → <strong>sirf trailer</strong> (TMDB YouTube).
       </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px;padding:14px 16px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.08);border-radius:12px;">
+        <div style="flex:1;min-width:180px;">
+          <div style="font-weight:800;color:#fff;font-size:0.95rem;">Website pe Coming Soon</div>
+          <div style="font-size:0.75rem;color:#94a3b8;margin-top:4px;">OFF = Home se poori row hide (trailers nahi dikhenge)</div>
+        </div>
+        <button type="button" id="cs-master-toggle" class="btn btn-p" onclick="csToggleSiteSection()" style="min-width:120px;font-weight:800;">⏳ Loading…</button>
+        <button type="button" class="btn btn-s" onclick="csClearAllLive()" style="border-color:rgba(248,113,113,0.5);color:#fca5a5;">🗑 Clear all on site</button>
+        <span id="cs-master-status" style="font-size:0.78rem;color:#86efac;"></span>
+      </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;">
         <input class="si" id="cs-srch" placeholder="🔍 Search upcoming..." oninput="csRender()" style="flex:1;min-width:140px;"/>
         <select class="si" id="cs-region" onchange="csLoadTmdb()" style="min-width:120px;">
@@ -1676,25 +1686,39 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
 
     <!-- MOVIE REQUESTS -->
     <div class="section" id="sec-requests">
-      <div class="sec-title">📬 Movie <span>Requests</span></div>
-      <div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.82rem;color:#86efac;">
-        💡 User requests yahan aati hain. <b>⚡ Import</b> = HDFun search → best match → Auto Import (TMDB + links). Library mein ho to Fulfilled (no duplicate).
+      <div class="sec-title">📬 User Requests <span>Board</span></div>
+      <div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.82rem;color:#86efac;line-height:1.55;">
+        💡 Site se user movie request karta hai → yahan aati hai.<br>
+        <b>⚡ Import</b> = HDFun search → best match → Auto Import (TMDB + links).<br>
+        Library mein pehle se ho to auto <b>Fulfilled</b> (duplicate nahi).
       </div>
-      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
-        <button class="btn btn-s" style="font-size:0.82rem;" onclick="loadRequests()">🔄 Refresh</button>
-        <button class="btn" style="background:#7f1d1d;color:#fca5a5;font-size:0.82rem;" onclick="clearAllRequests()">🗑 Sab Clear Karo</button>
-        <span id="req-import-status" style="font-size:0.8rem;color:#86efac;"></span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px;">
+        <div class="card" style="padding:14px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:#f59e0b;" id="req-stat-pending">0</div><div style="font-size:0.72rem;color:#888;margin-top:4px;">Pending</div></div>
+        <div class="card" style="padding:14px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:#38bdf8;" id="req-stat-importing">0</div><div style="font-size:0.72rem;color:#888;margin-top:4px;">Importing</div></div>
+        <div class="card" style="padding:14px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:#4ade80;" id="req-stat-done">0</div><div style="font-size:0.72rem;color:#888;margin-top:4px;">Fulfilled</div></div>
+        <div class="card" style="padding:14px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:#f87171;" id="req-stat-reject">0</div><div style="font-size:0.72rem;color:#888;margin-top:4px;">Rejected</div></div>
       </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="cf-btn active" id="req-tab-pending" onclick="reqSetFilter('pending')">⏳ Pending</button>
+        <button type="button" class="cf-btn" id="req-tab-importing" onclick="reqSetFilter('importing')">🔄 Importing</button>
+        <button type="button" class="cf-btn" id="req-tab-fulfilled" onclick="reqSetFilter('fulfilled')">✅ Done</button>
+        <button type="button" class="cf-btn" id="req-tab-rejected" onclick="reqSetFilter('rejected')">❌ Rejected</button>
+        <button type="button" class="cf-btn" id="req-tab-all" onclick="reqSetFilter('all')">📋 All</button>
+        <input class="si" id="req-search" placeholder="🔍 Search title / user..." oninput="reqRenderBoard()" style="flex:1;min-width:160px;"/>
+        <button class="btn btn-s" type="button" onclick="loadRequests()">🔄 Refresh</button>
+        <button class="btn" type="button" style="background:#7f1d1d;color:#fca5a5;font-size:0.82rem;" onclick="clearAllRequests()">🗑 Clear all</button>
+      </div>
+      <span id="req-import-status" style="font-size:0.8rem;color:#86efac;display:block;margin-bottom:8px;"></span>
       <div id="req-import-panel" style="display:none;margin-bottom:14px;" class="card">
         <h3 style="margin-bottom:8px;">⚡ Import preview</h3>
         <div id="req-import-body" style="font-size:0.82rem;"></div>
       </div>
-      <div class="card" style="padding:0;"><div class="tw"><table>
+      <div id="req-board" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div id="req-empty" style="text-align:center;padding:40px;color:#444;display:none;">Abhi koi request nahi</div>
+      <div class="card" style="padding:0;display:none;"><div class="tw"><table>
         <thead><tr><th>Movie Name</th><th>User</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
         <tbody id="req-table"></tbody>
-      </table>
-      <div id="req-empty" style="text-align:center;padding:40px;color:#444;">Abhi koi request nahi</div>
-      </div></div>
+      </table></div></div>
     </div>
 
     <!-- RATINGS -->
@@ -2296,7 +2320,63 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
     <div id="sub-req-list" style="max-height:360px;overflow-y:auto;"></div>
   </div>
 
-  <div class="card">
+  
+  <div class="card" style="margin-bottom:14px;border-color:rgba(96,165,250,0.35);">
+    <h3>📧 Email Notifications</h3>
+    <div style="font-size:0.78rem;color:#888;margin-bottom:12px;line-height:1.55;">
+      User ko mail bhejne ke liye free <b style="color:#93c5fd;">EmailJS</b> use hota hai (browser se safe).<br>
+      1) <a href="https://www.emailjs.com/" target="_blank" rel="noopener" style="color:#60a5fa;">emailjs.com</a> pe free account banao<br>
+      2) Email Service → <b>Gmail</b> connect (`cinenovamovies@gmail.com`)<br>
+      3) 2 Templates banao (neeche sample)<br>
+      4) Public Key + Service ID + Template IDs yahan save karo
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#e5e5e5;">
+        <input type="checkbox" id="em-on-sub" checked/> Subscription activate pe mail
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#e5e5e5;">
+        <input type="checkbox" id="em-on-welcome" checked/> Welcome mail (pehli signup / site)
+      </label>
+    </div>
+    <div class="fg" style="margin-bottom:10px;">
+      <div class="fgg"><label>EmailJS Public Key</label>
+        <input class="fi" id="em-public-key" placeholder="YOUR_PUBLIC_KEY"/>
+      </div>
+      <div class="fgg"><label>EmailJS Service ID</label>
+        <input class="fi" id="em-service-id" placeholder="service_xxxxx"/>
+      </div>
+      <div class="fgg"><label>Template ID — Welcome</label>
+        <input class="fi" id="em-tpl-welcome" placeholder="template_welcome"/>
+      </div>
+      <div class="fgg"><label>Template ID — Subscription</label>
+        <input class="fi" id="em-tpl-sub" placeholder="template_subscription"/>
+      </div>
+      <div class="fgg full"><label>From name (mail pe dikhega)</label>
+        <input class="fi" id="em-from-name" value="CineNova"/>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+      <button type="button" class="btn btn-p" onclick="emSaveSettings()">💾 Save Email Settings</button>
+      <button type="button" class="btn btn-s" onclick="emSendTest()">✉️ Send Test Mail</button>
+      <span id="em-status" style="font-size:0.78rem;color:#93c5fd;"></span>
+    </div>
+    <div style="background:#0d0d0d;border:1px solid #222;border-radius:8px;padding:10px 12px;font-size:0.72rem;color:#888;line-height:1.5;">
+      <b style="color:#ccc;">Template variables (EmailJS mein same names):</b><br>
+      Welcome: <code style="color:#a3e635;">{{to_email}}</code> <code style="color:#a3e635;">{{user_name}}</code> <code style="color:#a3e635;">{{site_url}}</code><br>
+      Subscription: <code style="color:#a3e635;">{{to_email}}</code> <code style="color:#a3e635;">{{user_name}}</code> <code style="color:#a3e635;">{{plan}}</code>
+      <code style="color:#a3e635;">{{days}}</code> <code style="color:#a3e635;">{{expires}}</code> <code style="color:#a3e635;">{{site_url}}</code>
+    </div>
+    <div style="margin-top:12px;border-top:1px solid #222;padding-top:12px;">
+      <div style="font-size:0.8rem;color:#aaa;margin-bottom:8px;">Manual welcome mail (kisi user ko abhi bhejo)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <input class="fi" id="em-manual-email" placeholder="user@gmail.com" style="flex:1;min-width:180px;"/>
+        <input class="fi" id="em-manual-name" placeholder="Name (optional)" style="width:140px;"/>
+        <button type="button" class="btn btn-s" onclick="emSendWelcomeManual()">👋 Send Welcome</button>
+      </div>
+    </div>
+  </div>
+
+<div class="card">
     <h3>👤 Manual Activate / Check User</h3>
     <div style="font-size:0.78rem;color:#888;margin-bottom:10px;">User ka Firebase Auth UID ya email se plan activate / revoke.</div>
     <div class="fg">
@@ -2606,6 +2686,32 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
     </div>
 
     <!-- ═══ FILMYFLY IMPORTER ═══ -->
+    
+    <!-- LIVE NAME SEARCH → SELECT CARDS → IMPORT -->
+    <div class="section" id="sec-livesearch">
+      <div class="sec-title">🔍 Live <span>Search</span> → Select → Import</div>
+      <div style="background:rgba(74,222,128,0.07);border:1px solid rgba(74,222,128,0.25);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.82rem;color:#86efac;line-height:1.55;">
+        Jo bhi movie chahiye <b>name likho</b> → HDFun pe us naam se jitni movies milen, <b>cards</b> dikhengi → checkbox se select → <b>Import</b>.
+        Short / galat spelling pe bhi results aate hain; jo sahi ho select kar lo.
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <input class="fi" id="ls-q" placeholder="Movie name likho… e.g. spider man, pathaan, jawan" style="flex:1;min-width:200px;font-size:1rem;padding:12px 14px;border-color:rgba(74,222,128,0.4);" onkeydown="if(event.key==='Enter'){event.preventDefault();lsSearch();}"/>
+          <button type="button" class="btn btn-p" id="ls-btn" onclick="lsSearch()" style="padding:12px 20px;font-weight:800;">🔍 Search</button>
+          <button type="button" class="btn btn-s" onclick="lsClear()">Clear</button>
+        </div>
+        <div id="ls-status" style="margin-top:10px;font-size:0.82rem;color:#94a3b8;"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+        <button type="button" class="btn btn-s" onclick="lsSelectAll(true)">✅ Select all</button>
+        <button type="button" class="btn btn-s" onclick="lsSelectAll(false)">☐ None</button>
+        <span style="font-size:0.82rem;color:#aaa;">Selected: <b id="ls-sel-count" style="color:#4ade80;">0</b> / <span id="ls-total">0</span></span>
+        <button type="button" class="btn btn-p" id="ls-import-btn" onclick="lsImportSelected()" style="margin-left:auto;font-weight:800;">⚡ Import Selected</button>
+      </div>
+      <div id="ls-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;"></div>
+      <div id="ls-empty" style="text-align:center;padding:36px;color:#555;display:none;">Search karke results yahan aayenge</div>
+    </div>
+
     <div class="section" id="sec-ffimport">
       <div class="sec-title">⚡ HDFun / MMSHD <span>Importer</span></div>
 
@@ -5395,12 +5501,12 @@ function suggestCorrectCategory(m) {
   return suggested;
 }
 
-/** STRICT: source listCat wins. Sirf dual_audio pe South title refine allowed. */
+/** STRICT: source listCat wins. Kabhi south_hindi → hindi_dubbed NA. */
 function refineImportCategory(listCat, title, language) {
   var cat = String(listCat || '').toLowerCase().trim();
   var blob = String(title || '') + ' ' + String(language || '');
   // Alias normalize
-  if (cat === 'south' || cat === 'tamil' || cat === 'telugu' || cat === 'tollywood') cat = 'south_hindi';
+  if (cat === 'south' || cat === 'tamil' || cat === 'telugu' || cat === 'tollywood' || cat === 'south_indian') cat = 'south_hindi';
   if (cat === 'bollywood') cat = 'bollywood_hindi';
   if (cat === 'hollywood' || cat === 'hollywood_english') cat = 'english_movies';
   if (cat === 'hollywood_hindi' || cat === 'hollywood_dubbed') cat = 'hindi_dubbed';
@@ -5410,13 +5516,21 @@ function refineImportCategory(listCat, title, language) {
 
   // STRICT LOCK: source category set ho to kabhi override NA — TMDB/title se nahi
   if (cat) {
-    // Sirf dual_audio listing + clear South title → south_hindi
-    if (cat === 'dual_audio' && typeof isSouthTitleBlob === 'function' && isSouthTitleBlob(blob)) {
-      return 'south_hindi';
-    }
-    // Normalize aliases to panel keys
     if (typeof ffiNormalizePanelCategory === 'function') {
       cat = ffiNormalizePanelCategory(cat) || cat;
+    }
+    // south list NEVER becomes hindi_dubbed / english / bollywood
+    if (cat === 'south_hindi') return 'south_hindi';
+    // bollywood list stays bollywood
+    if (cat === 'bollywood_hindi') return 'bollywood_hindi';
+    // hindi_dubbed list stays (unless clear South title → south_hindi)
+    if (cat === 'hindi_dubbed') {
+      if (typeof isSouthTitleBlob === 'function' && isSouthTitleBlob(blob)) return 'south_hindi';
+      return 'hindi_dubbed';
+    }
+    // dual_audio + South title → south_hindi
+    if (cat === 'dual_audio' && typeof isSouthTitleBlob === 'function' && isSouthTitleBlob(blob)) {
+      return 'south_hindi';
     }
     return cat;
   }
@@ -5427,6 +5541,51 @@ function refineImportCategory(listCat, title, language) {
   if (typeof autoCategoryFromText === 'function') {
     return autoCategoryFromText(title, language, '') || '';
   }
+  return '';
+}
+
+/** Ultimate category resolve — URL/listCat wins; title "Hindi Dubbed" kabhi South ko nahi udaata */
+function ultimateImportCategory(p, title, language, tmdbLang) {
+  var listCat = '';
+  if (p) {
+    listCat = String(p.listCat || '').toLowerCase().trim();
+    if (!listCat && p.fromUrl && typeof ffiDetectListCategory === 'function') {
+      listCat = ffiDetectListCategory(p.fromUrl) || '';
+    }
+    if (!listCat && p.url && typeof ffiDetectListCategory === 'function') {
+      // movie page URL usually has no category id — still try
+      listCat = ffiDetectListCategory(p.url) || '';
+    }
+  }
+  if (typeof ffiNormalizePanelCategory === 'function' && listCat) {
+    listCat = ffiNormalizePanelCategory(listCat) || listCat;
+  }
+  // Source list locks
+  if (listCat === 'south_hindi' || listCat === 'south' || listCat === 'tollywood') return 'south_hindi';
+  if (listCat === 'bollywood_hindi' || listCat === 'bollywood') return 'bollywood_hindi';
+  if (listCat === 'hindi_dubbed') {
+    // ONLY upgrade to south if clear South title signal
+    var blob = String(title || '') + ' ' + String(language || '');
+    if (typeof isSouthTitleBlob === 'function' && isSouthTitleBlob(blob)) return 'south_hindi';
+    return 'hindi_dubbed';
+  }
+  if (listCat === 'dual_audio') {
+    var blob2 = String(title || '') + ' ' + String(language || '');
+    if (typeof isSouthTitleBlob === 'function' && isSouthTitleBlob(blob2)) return 'south_hindi';
+    return 'dual_audio';
+  }
+  if (listCat && listCat !== 'adult') return listCat;
+
+  // No listCat — TMDB original language South Indian
+  var ol = String(tmdbLang || language || '').toLowerCase();
+  if (/^(ta|te|ml|kn|tamil|telugu|malayalam|kannada)\b/.test(ol) || /\b(tamil|telugu|malayalam|kannada)\b/.test(ol)) {
+    return 'south_hindi';
+  }
+  // fromUrl category id backup
+  var fu = (p && (p.fromUrl || p.url)) ? String(p.fromUrl || p.url) : '';
+  if (/\/category\/7\//i.test(fu) || /south-indian/i.test(fu)) return 'south_hindi';
+  if (/\/category\/3\//i.test(fu) && /hindi-dubbed/i.test(fu)) return 'hindi_dubbed';
+  if (/\/category\/13\//i.test(fu) || /bollywood/i.test(fu)) return 'bollywood_hindi';
   return '';
 }
 
@@ -9970,34 +10129,140 @@ function motdClear(){
 
 // ═══════════════════════════════════════════
 // ═══════════════════════════════════════════
-function loadRequests(){
-  db.ref('requests').once('value',function(snap){
-    var reqs=[]; if(snap.exists())snap.forEach(function(c){var r=c.val();r.key=c.key;reqs.push(r);}); reqs.sort(function(a,b){return (b.createdAt||b.ts||0)-(a.createdAt||a.ts||0);});
-    var el=document.getElementById('req-table');
-    var empty=document.getElementById('req-empty');
-    var badge=document.getElementById('req-count');
-    var pending = reqs.filter(function(r){ return (r.status||'pending') !== 'fulfilled'; }).length;
-    if(badge)badge.textContent=pending || reqs.length;
-    if(!reqs.length){if(el)el.innerHTML='';if(empty)empty.style.display='block';return;}
-    if(empty)empty.style.display='none';
-    el.innerHTML=reqs.map(function(r){
-      var d=new Date(r.createdAt||r.ts||Date.now()).toLocaleDateString('en-GB');
-      var st=r.status||'pending';
-      var stBadge=st==='fulfilled'?'<span class="badge bg">✅ Fulfilled</span>':(st==='importing'?'<span class="badge" style="background:#1e3a5f;color:#7dd3fc;">⏳ Importing</span>':'<span class="badge" style="background:#1f1f1f;color:#f59e0b;">⏳ Pending</span>');
-      return '<tr id="req-row-'+r.key+'"><td style="font-weight:600;">'+escHtml(r.title||'—')+(r.year?' <span style="color:#666;font-weight:400;">('+escHtml(String(r.year))+')</span>':'')+'</td>'
-        +'<td style="color:var(--grey);font-size:0.82rem;">'+escHtml(r.name||r.userName||r.userEmail||r.user||'Anonymous')+'</td>'
-        +'<td style="color:var(--grey);font-size:0.8rem;">'+d+'</td>'
-        +'<td>'+stBadge+'</td>'
-        +'<td><div class="ta" style="flex-wrap:wrap;">'
-          +(st!=='fulfilled'?'<button class="ib" onclick="reqOneClickImport(\''+r.key+'\')" title="HDFun se 1-click import" style="color:#4ade80;border-color:#4ade80;font-size:0.72rem;padding:4px 8px;">⚡ Import</button>':'')
-          +(st!=='fulfilled'?'<button class="ib" onclick="fulfillRequest(\''+r.key+'\')" title="Sirf fulfilled mark" style="color:var(--green);border-color:var(--green);">✅</button>':'')
-          +'<button class="ib" onclick="deleteRequest(\''+r.key+'\')" title="Delete">🗑</button>'
-        +'</div></td></tr>';
-    }).join('');
+var _reqFilter = 'pending';
+var _reqCacheList = [];
+var _reqLiveBound = false;
+
+function reqSetFilter(f) {
+  _reqFilter = f || 'pending';
+  ['pending','importing','fulfilled','rejected','all'].forEach(function(t) {
+    var el = document.getElementById('req-tab-' + t);
+    if (el) el.classList.toggle('active', t === _reqFilter);
   });
+  reqRenderBoard();
 }
+
+function reqStatusOf(r) {
+  var st = (r && r.status) ? String(r.status).toLowerCase() : 'pending';
+  if (st === 'done' || st === 'complete') st = 'fulfilled';
+  if (st === 'reject') st = 'rejected';
+  return st;
+}
+
+function reqRenderBoard() {
+  var board = document.getElementById('req-board');
+  var empty = document.getElementById('req-empty');
+  var el = document.getElementById('req-table');
+  if (!board) return;
+  var q = ((document.getElementById('req-search') || {}).value || '').toLowerCase().trim();
+  var list = (_reqCacheList || []).filter(function(r) {
+    var st = reqStatusOf(r);
+    if (_reqFilter !== 'all' && st !== _reqFilter) return false;
+    if (!q) return true;
+    var blob = [r.title, r.year, r.name, r.userName, r.userEmail, r.user, r.message, r.msg, r.note].join(' ').toLowerCase();
+    return blob.indexOf(q) >= 0;
+  });
+  if (!list.length) {
+    board.innerHTML = '';
+    if (empty) { empty.style.display = 'block'; empty.textContent = (_reqCacheList && _reqCacheList.length) ? 'Is filter mein koi request nahi' : 'Abhi koi request nahi'; }
+    if (el) el.innerHTML = '';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+  board.innerHTML = list.map(function(r) {
+    var st = reqStatusOf(r);
+    var d = new Date(r.createdAt || r.ts || Date.now());
+    var dStr = d.toLocaleDateString('en-GB') + ' · ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    var user = r.name || r.userName || r.userEmail || r.user || 'Anonymous';
+    var msg = r.message || r.msg || r.note || '';
+    var stColor = st === 'fulfilled' ? '#4ade80' : (st === 'importing' ? '#38bdf8' : (st === 'rejected' ? '#f87171' : '#f59e0b'));
+    var stLabel = st === 'fulfilled' ? '✅ Fulfilled' : (st === 'importing' ? '⏳ Importing' : (st === 'rejected' ? '❌ Rejected' : '⏳ Pending'));
+    var actions = '';
+    if (st !== 'fulfilled' && st !== 'rejected') {
+      actions += '<button class="btn btn-p" type="button" onclick="reqOneClickImport(\'' + r.key + '\')" style="font-size:0.78rem;padding:8px 12px;">⚡ Import HDFun</button>';
+      actions += '<button class="btn btn-s" type="button" onclick="fulfillRequest(\'' + r.key + '\')" style="font-size:0.78rem;">✅ Mark Done</button>';
+      actions += '<button class="btn" type="button" onclick="rejectRequest(\'' + r.key + '\')" style="font-size:0.78rem;background:#7f1d1d;color:#fca5a5;">❌ Reject</button>';
+    }
+    if (st === 'rejected') {
+      actions += '<button class="btn btn-s" type="button" onclick="fulfillRequest(\'' + r.key + '\')" style="font-size:0.78rem;">↩️ Reopen</button>';
+    }
+    actions += '<button class="btn" type="button" onclick="deleteRequest(\'' + r.key + '\')" style="font-size:0.78rem;">🗑</button>';
+    return '<div class="card" id="req-card-' + r.key + '" style="padding:14px 16px;border-left:3px solid ' + stColor + ';">'
+      + '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start;">'
+      + '<div style="flex:1;min-width:200px;">'
+      + '<div style="font-weight:800;font-size:1rem;color:#fff;">' + escHtml(r.title || '—')
+      + (r.year ? ' <span style="color:#888;font-weight:600;font-size:0.9rem;">(' + escHtml(String(r.year)) + ')</span>' : '')
+      + '</div>'
+      + '<div style="margin-top:6px;font-size:0.78rem;color:#94a3b8;">👤 ' + escHtml(user) + ' · 📅 ' + escHtml(dStr) + '</div>'
+      + (msg ? '<div style="margin-top:8px;font-size:0.82rem;color:#cbd5e1;background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;">💬 ' + escHtml(msg) + '</div>' : '')
+      + '</div>'
+      + '<div style="font-size:0.75rem;font-weight:700;color:' + stColor + ';white-space:nowrap;">' + stLabel + '</div>'
+      + '</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">' + actions + '</div>'
+      + '</div>';
+  }).join('');
+  // keep table empty / hidden
+  if (el) el.innerHTML = '';
+}
+
+function loadRequests(){
+  if (!window.db) { toast('DB not ready', 1); return; }
+  db.ref('requests').once('value', function(snap) {
+    var reqs = [];
+    if (snap.exists()) snap.forEach(function(c) {
+      var r = c.val() || {};
+      r.key = c.key;
+      reqs.push(r);
+    });
+    reqs.sort(function(a, b) { return (b.createdAt || b.ts || 0) - (a.createdAt || a.ts || 0); });
+    _reqCacheList = reqs;
+    var pending = 0, importing = 0, done = 0, rejected = 0;
+    reqs.forEach(function(r) {
+      var st = reqStatusOf(r);
+      if (st === 'fulfilled') done++;
+      else if (st === 'importing') importing++;
+      else if (st === 'rejected') rejected++;
+      else pending++;
+    });
+    var sp = document.getElementById('req-stat-pending');
+    var si = document.getElementById('req-stat-importing');
+    var sd = document.getElementById('req-stat-done');
+    var sr = document.getElementById('req-stat-reject');
+    if (sp) sp.textContent = pending;
+    if (si) si.textContent = importing;
+    if (sd) sd.textContent = done;
+    if (sr) sr.textContent = rejected;
+    var badge = document.getElementById('req-count');
+    if (badge) badge.textContent = pending + importing;
+    reqRenderBoard();
+  }).catch(function(e) {
+    toast('Requests load fail: ' + (e && e.message ? e.message : e), 1);
+  });
+  if (!_reqLiveBound && window.db) {
+    _reqLiveBound = true;
+    try {
+      db.ref('requests').limitToLast(1).on('child_added', function() {
+        setTimeout(loadRequests, 400);
+      });
+    } catch (eL) {}
+  }
+}
+function rejectRequest(key) {
+  if (!key) return;
+  var note = '';
+  try { note = prompt('Reject reason (optional):') || ''; } catch (e) {}
+  db.ref('requests/' + key).update({
+    status: 'rejected',
+    rejectedAt: Date.now(),
+    rejectNote: note
+  }).then(function() {
+    toast('❌ Rejected');
+    loadRequests();
+  }).catch(function(e) { toast('❌ ' + e.message, 1); });
+}
+
 function fulfillRequest(key){
-  db.ref('requests/'+key+'/status').set('fulfilled').then(function(){toast('✅ Fulfilled!');loadRequests();}).catch(function(e){toast('❌ '+e.message,1);});
+  db.ref('requests/'+key).update({ status: 'fulfilled', fulfilledAt: Date.now() }).then(function(){toast('✅ Fulfilled!');loadRequests();}).catch(function(e){toast('❌ '+e.message,1);});
 }
 function deleteRequest(key){
   db.ref('requests/'+key).remove().then(function(){toast('🗑 Request delete ho gayi!');loadRequests();}).catch(function(e){toast('❌ '+e.message,1);});
@@ -10006,6 +10271,299 @@ function clearAllRequests(){
   if(!confirm('Delete all requests?'))return;
   db.ref('requests').remove().then(function(){toast('🗑 All requests cleared!');loadRequests();}).catch(function(e){toast('❌ '+e.message,1);});
 }
+
+
+// ══════════════════════════════════
+// LIVE SEARCH (name → cards → select → import)
+// ══════════════════════════════════
+var _lsResults = [];
+var _lsTimer = null;
+var _lsBusy = false;
+
+function lsSt(msg, ok) {
+  var el = document.getElementById('ls-status');
+  if (!el) return;
+  el.style.color = ok === false ? '#f87171' : (ok ? '#86efac' : '#94a3b8');
+  el.textContent = msg || '';
+}
+function lsClear() {
+  var q = document.getElementById('ls-q');
+  if (q) q.value = '';
+  _lsResults = [];
+  lsRender();
+  lsSt('');
+}
+function lsSelectAll(on) {
+  _lsResults.forEach(function(r){ r.checked = !!on; });
+  lsRender();
+}
+function lsUpdateCount() {
+  var n = _lsResults.filter(function(r){ return r.checked; }).length;
+  var c = document.getElementById('ls-sel-count');
+  var t = document.getElementById('ls-total');
+  if (c) c.textContent = n;
+  if (t) t.textContent = _lsResults.length;
+}
+function lsRender() {
+  var grid = document.getElementById('ls-grid');
+  var empty = document.getElementById('ls-empty');
+  if (!grid) return;
+  if (!_lsResults.length) {
+    grid.innerHTML = '';
+    if (empty) empty.style.display = 'block';
+    lsUpdateCount();
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+  grid.innerHTML = _lsResults.map(function(r, i) {
+    var thumb = r.thumb || '';
+    if (thumb && thumb.indexOf('//') === 0) thumb = 'https:' + thumb;
+    if (thumb && thumb.charAt(0) === '/') thumb = 'https://hdfun.in' + thumb;
+    var imgUrl = thumb;
+    if (imgUrl && imgUrl.indexOf('wsrv.nl') < 0 && imgUrl.indexOf('data:') !== 0) {
+      imgUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(imgUrl) + '&w=300&h=450&fit=cover&output=jpg';
+    }
+    var img = imgUrl
+      ? ('<img src="' + escHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" '
+        + 'style="width:100%;height:200px;object-fit:cover;border-radius:8px 8px 0 0;background:#111;" '
+        + 'onerror="this.style.display=\'none\';var d=this.nextSibling;if(d)d.style.display=\'flex\';"/>'
+        + '<div style="display:none;width:100%;height:200px;background:#1a1a1a;border-radius:8px 8px 0 0;align-items:center;justify-content:center;font-size:2rem;">🎬</div>')
+      : '<div style="width:100%;height:200px;background:#1a1a1a;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;font-size:2rem;">🎬</div>';
+    return '<div class="ls-card" data-i="' + i + '" style="background:#141414;border:2px solid ' + (r.checked ? '#e50914' : '#2a2a2a') + ';border-radius:10px;overflow:hidden;cursor:pointer;position:relative;">'
+      + '<div style="position:absolute;top:8px;left:8px;z-index:2;background:rgba(0,0,0,0.75);border-radius:6px;padding:4px;">'
+      + '<input type="checkbox" ' + (r.checked ? 'checked' : '') + ' onclick="event.stopPropagation();lsToggle(' + i + ', this.checked)" style="width:16px;height:16px;accent-color:#e50914;cursor:pointer;"/>'
+      + '</div>'
+      + (r.score ? '<div style="position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,0.7);color:#86efac;font-size:0.65rem;font-weight:700;padding:2px 6px;border-radius:6px;">' + r.score + '</div>' : '')
+      + img
+      + '<div style="padding:8px 10px 10px;">'
+      + '<div style="font-size:0.78rem;font-weight:700;color:#eee;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + escHtml(r.title || 'Untitled') + '</div>'
+      + '</div></div>';
+  }).join('');
+  grid.querySelectorAll('.ls-card').forEach(function(card) {
+    card.addEventListener('click', function(e) {
+      if (e.target.tagName === 'INPUT') return;
+      var i = parseInt(card.getAttribute('data-i'), 10);
+      if (isNaN(i) || !_lsResults[i]) return;
+      _lsResults[i].checked = !_lsResults[i].checked;
+      lsRender();
+    });
+  });
+  lsUpdateCount();
+}
+function lsToggle(i, on) {
+  if (_lsResults[i]) _lsResults[i].checked = !!on;
+  lsUpdateCount();
+  var card = document.querySelector('.ls-card[data-i="' + i + '"]');
+  if (card) card.style.borderColor = on ? '#e50914' : '#2a2a2a';
+}
+function lsParseHdfun(html, want) {
+  if (!html || html.length < 200) return [];
+  var results = [], seen = {};
+  want = String(want || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  var wantWords = want.split(' ').filter(function(w){ return w.length > 1; });
+
+  function titleFromUrl(href) {
+    try {
+      var slug = href.split('/').pop().replace(/\.html$/i, '');
+      return decodeURIComponent(slug).replace(/[-_+]+/g, ' ').replace(/\s+/g, ' ').trim();
+    } catch (e) { return ''; }
+  }
+  function scoreTitle(lab) {
+    lab = String(lab || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!want || !lab) return 0;
+    if (lab === want) return 100;
+    if (lab.indexOf(want) >= 0 || want.indexOf(lab) >= 0) return 88;
+    if (!wantWords.length) return 20;
+    var hits = 0;
+    for (var i = 0; i < wantWords.length; i++) {
+      if (lab.indexOf(wantWords[i]) >= 0) hits++;
+    }
+    if (hits === 0) return 0;
+    var sc = Math.round((hits / wantWords.length) * 90);
+    if (wantWords.length >= 2 && hits === 1) sc = Math.min(sc, 45);
+    return sc;
+  }
+  function addResult(href, lab, thumb) {
+    href = String(href || '').replace(/&amp;/g, '&').split('#')[0].trim();
+    if (!href) return;
+    if (!/^https?:\/\//i.test(href)) href = 'https://hdfun.in' + (href.charAt(0) === '/' ? href : '/' + href);
+    if (!/hdfun\.in\/movie\/\d+\//i.test(href)) return;
+    if (seen[href]) {
+      var ex = null;
+      for (var i = 0; i < results.length; i++) { if (results[i].url === href) { ex = results[i]; break; } }
+      if (ex) {
+        if (lab && lab.length > (ex.title || '').length) ex.title = lab;
+        if (thumb && !ex.thumb) ex.thumb = thumb;
+        var sc2 = scoreTitle(ex.title);
+        if (sc2 > (ex.score || 0)) ex.score = sc2;
+      }
+      return;
+    }
+    if (!lab) lab = titleFromUrl(href);
+    var sc = scoreTitle(lab);
+    if (sc < 30) return;
+    seen[href] = 1;
+    if (thumb && thumb.indexOf('//') === 0) thumb = 'https:' + thumb;
+    if (thumb && thumb.charAt(0) === '/') thumb = 'https://hdfun.in' + thumb;
+    results.push({ url: href, title: lab, thumb: thumb || '', score: sc, checked: false });
+  }
+
+  var reA = /href=["']((?:https?:\/\/(?:www\.)?hdfun\.in)?\/movie\/\d+\/[^"'#?\s]+\.html)["']([^>]*)>([\s\S]{0,220}?)<\/a>/gi;
+  var m;
+  while ((m = reA.exec(html)) !== null) {
+    var lab = (m[3] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!lab || lab.length < 2) lab = titleFromUrl(m[1]);
+    var thumb = '';
+    var chunk = html.substring(Math.max(0, m.index - 600), Math.min(html.length, m.index + 800));
+    var im = chunk.match(/(?:src|data-src|data-original)=["']([^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i);
+    if (im) thumb = im[1];
+    addResult(m[1], lab, thumb);
+  }
+
+  var reB = /((?:https?:\/\/(?:www\.)?hdfun\.in)?\/movie\/\d+\/[a-z0-9][^"'#?\s<>]*\.html)/gi;
+  while ((m = reB.exec(html)) !== null) {
+    addResult(m[1], titleFromUrl(m[1]), '');
+  }
+
+  results.forEach(function(r) {
+    if (r.thumb) return;
+    try {
+      var path = r.url.replace(/^https?:\/\/[^/]+/i, '');
+      var idx = html.indexOf(path);
+      if (idx < 0) idx = html.indexOf(r.url);
+      if (idx < 0) return;
+      var chunk = html.substring(Math.max(0, idx - 800), Math.min(html.length, idx + 400));
+      var im = chunk.match(/(?:src|data-src|data-original)=["']([^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i);
+      if (im) {
+        var t = im[1];
+        if (t.indexOf('//') === 0) t = 'https:' + t;
+        if (t.indexOf('http') !== 0 && t.charAt(0) === '/') t = 'https://hdfun.in' + t;
+        r.thumb = t;
+      }
+    } catch (e) {}
+  });
+
+  results.sort(function(a, b) { return (b.score || 0) - (a.score || 0); });
+  return results.slice(0, 30);
+}
+
+function lsFetch(url, cb) {
+  if (typeof _ffiFetch === 'function') _ffiFetch(url, cb);
+  else if (typeof _mlProxyFetch === 'function') _mlProxyFetch(url, cb);
+  else cb('');
+}
+
+function lsSearch() {
+  var inp = document.getElementById('ls-q');
+  var q = (inp && inp.value) ? inp.value.trim() : '';
+  if (!q || q.length < 2) { toast('Movie name likho', 1); return; }
+  if (_lsBusy) { toast('Search chal raha hai…', 1); return; }
+  _lsBusy = true;
+  var btn = document.getElementById('ls-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '…'; }
+  lsSt('🔍 HDFun: "' + q + '" search…');
+  _lsResults = [];
+  lsRender();
+
+  var queries = [];
+  function addQ(x) {
+    x = String(x || '').replace(/\s+/g, ' ').trim();
+    if (x.length >= 2 && queries.indexOf(x) < 0) queries.push(x);
+  }
+  addQ(q);
+  var q2 = q.replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b(1080p|720p|480p|hindi|dubbed|full\s*movie)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+  addQ(q2);
+  queries = queries.slice(0, 2);
+
+  var left = queries.length;
+  var merged = [];
+  var seen = {};
+  function finish() {
+    _lsBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = '🔍 Search'; }
+    merged.sort(function(a, b) { return (b.score || 0) - (a.score || 0); });
+    var qw = q.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(' ').filter(function(w){ return w.length > 2; });
+    if (qw.length) {
+      merged = merged.filter(function(r) {
+        var t = String(r.title || '').toLowerCase();
+        for (var i = 0; i < qw.length; i++) {
+          if (t.indexOf(qw[i]) >= 0) return true;
+        }
+        return (r.score || 0) >= 70;
+      });
+    }
+    _lsResults = merged.slice(0, 24);
+    lsRender();
+    if (!_lsResults.length) lsSt('❌ "' + q + '" se related movie nahi mili — spelling check karo', false);
+    else lsSt('✅ ' + _lsResults.length + ' related movies — select karke Import', true);
+  }
+  queries.forEach(function(qq) {
+    lsFetch('https://hdfun.in/?s=' + encodeURIComponent(qq), function(doc) {
+      var part = lsParseHdfun(doc || '', q);
+      part.forEach(function(r) {
+        if (seen[r.url]) {
+          var ex = null;
+          for (var i = 0; i < merged.length; i++) { if (merged[i].url === r.url) { ex = merged[i]; break; } }
+          if (ex) {
+            if ((r.score || 0) > (ex.score || 0)) ex.score = r.score;
+            if (r.thumb && !ex.thumb) ex.thumb = r.thumb;
+          }
+          return;
+        }
+        seen[r.url] = 1;
+        merged.push(r);
+      });
+      left--;
+      if (left <= 0) finish();
+    });
+  });
+}
+
+function lsImportSelected() {
+  var selected = _lsResults.filter(function(r){ return r.checked; });
+  if (!selected.length) { toast('Pehle card select karo', 1); return; }
+  if (typeof ffiStartImport !== 'function') { toast('Import engine nahi mila', 1); return; }
+  if (typeof _ffiImporting !== 'undefined' && _ffiImporting) { toast('Pehle wala import chal raha hai', 1); return; }
+
+  // Feed into existing FF importer pipeline
+  _ffiPosts = selected.map(function(r) {
+    return {
+      url: r.url,
+      title: r.title,
+      checked: true,
+      listCat: '',
+      fromUrl: r.url,
+      fromLiveSearch: true
+    };
+  });
+  try { if (typeof ffiRenderPosts === 'function') ffiRenderPosts(); } catch (e) {}
+  toast('⚡ ' + selected.length + ' selected — import start…');
+  try {
+    if (typeof show === 'function') show('ffimport');
+  } catch (e2) {
+    try { if (typeof show === 'function') show('autoimport'); } catch (e3) {}
+  }
+  setTimeout(function() {
+    try { ffiStartImport(); } catch (e4) { toast('Import start fail', 1); }
+  }, 200);
+}
+
+// Live type debounce (optional)
+(function() {
+  try {
+    document.addEventListener('DOMContentLoaded', function() {
+      var inp = document.getElementById('ls-q');
+      if (!inp) return;
+      inp.addEventListener('input', function() {
+        clearTimeout(_lsTimer);
+        var v = inp.value.trim();
+        if (v.length < 3) return;
+        _lsTimer = setTimeout(function(){ lsSearch(); }, 900);
+      });
+    });
+  } catch (e) {}
+})();
+
 
 // ═══ REQUEST → 1-CLICK HDFUN IMPORT ═══
 var _reqImportBusy = false;
@@ -10112,51 +10670,198 @@ function reqOneClickImport(reqKey) {
 
     var clean = String(title)
       .replace(/\b(19|20)\d{2}\b/g, ' ')
-      .replace(/\b(1080p|720p|480p|hindi|dubbed|dual\s*audio|full\s*movie|download|watch\s*online)\b/gi, ' ')
+      .replace(/\b(1080p|720p|480p|hindi|dubbed|dual\s*audio|full\s*movie|download|watch\s*online|new\s*brand)\b/gi, ' ')
       .replace(/\s+/g, ' ').trim() || title;
-    var searchUrl = 'https://hdfun.in/?s=' + encodeURIComponent(clean);
 
     function fetchFn(url, cb) {
       if (typeof _ffiFetch === 'function') _ffiFetch(url, cb);
       else _mlProxyFetch(url, cb);
     }
 
-    fetchFn(searchUrl, function(html) {
-      var results = reqParseHdfunSearch(html, title, year);
-      if (!results.length || results[0].score < 55) {
+    function reqQueryVariants(t, y) {
+      var base = String(t || '').replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\s+/g, ' ').trim();
+      var list = [];
+      function add(x) {
+        x = String(x || '').replace(/\s+/g, ' ').trim();
+        if (x.length >= 2 && list.indexOf(x) < 0) list.push(x);
+      }
+      add(base);
+      add(clean);
+      var words = base.split(' ').filter(function(w){ return w.length > 1; });
+      if (words.length > 2) add(words.slice(0, 2).join(' '));
+      if (words.length > 1) add(words[0] + (words[1] ? ' ' + words[1] : ''));
+      if (words.length >= 1) add(words[0]);
+      if (y) add(base + ' ' + y);
+      return list.slice(0, 5);
+    }
+
+    function reqShowPickList(reqKey2, title2, year2, results, note) {
+      window._reqImportCache = { key: reqKey2, title: title2, year: year2, results: results || [] };
+      var top = (results || []).slice(0, 8);
+      var htmlP = '';
+      if (note) htmlP += '<div style="margin-bottom:8px;color:#94a3b8;font-size:0.8rem;">' + note + '</div>';
+      if (!top.length) {
+        htmlP += '<div style="color:#f87171;margin-bottom:8px;">❌ Result nahi mila. Neeche sahi title likh kar Search again.</div>';
+      } else {
+        htmlP += '<div style="margin-bottom:8px;color:#86efac;">' + top.length + ' result — sahi wale pe ⚡ Import</div>';
+        htmlP += top.map(function(x, i) {
+          return '<div style="padding:8px 0;border-bottom:1px solid #1a1a1a;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'
+            + '<span style="color:#666;width:28px;">#' + (i+1) + '</span>'
+            + '<div style="flex:1;min-width:140px;"><div style="font-weight:600;">' + escHtml(x.title) + '</div>'
+            + '<div style="font-size:0.68rem;color:#555;overflow:hidden;text-overflow:ellipsis;">' + escHtml(x.url) + '</div></div>'
+            + '<span style="color:#86efac;font-size:0.75rem;">' + (x.score || 0) + '</span>'
+            + '<button class="btn btn-p" style="padding:5px 10px;font-size:0.72rem;" onclick="reqConfirmImport(\'' + reqKey2 + '\',' + i + ')">⚡ Import</button>'
+            + '</div>';
+        }).join('');
+      }
+      htmlP += '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #222;">'
+        + '<div style="font-size:0.78rem;color:#aaa;margin-bottom:6px;">User short/galat naam likhe to yahan sahi search:</div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+        + '<input class="si" id="req-manual-q" value="' + escHtml(clean) + '" style="flex:1;min-width:160px;" placeholder="e.g. spider man no way home"/>'
+        + '<button class="btn btn-s" type="button" onclick="reqManualSearch(\'' + reqKey2 + '\')">🔍 Search again</button>'
+        + '<button class="btn btn-s" type="button" onclick="reqCancelImport(\'' + reqKey2 + '\')">Cancel</button>'
+        + '</div></div>';
+      reqShowPanel(htmlP);
+    }
+
+    function reqMergeResults(arr) {
+      var seen = {}, out = [];
+      (arr || []).forEach(function(r) {
+        if (!r || !r.url || seen[r.url]) return;
+        seen[r.url] = 1;
+        out.push(r);
+      });
+      out.sort(function(a, b) { return (b.score || 0) - (a.score || 0); });
+      return out;
+    }
+
+    function reqSearchHdfunQueries(queries, wantTitle, yearQ, done) {
+      var left = queries.length;
+      var all = [];
+      if (!left) { done([]); return; }
+      queries.forEach(function(q) {
+        var url = 'https://hdfun.in/?s=' + encodeURIComponent(q);
+        fetchFn(url, function(htmlDoc) {
+          var part = [];
+          try { part = reqParseHdfunSearch(htmlDoc, wantTitle, yearQ) || []; } catch (e) {}
+          try {
+            // Soft: any links even low score
+            if ((!part || !part.length) && htmlDoc) {
+              var re = /href=["']((?:https?:\/\/(?:www\.)?hdfun\.in)?\/movie\/\d+\/[^"'#?]+\.html)["']/gi;
+              var mm, seen2 = {};
+              while ((mm = re.exec(htmlDoc)) !== null) {
+                var href = mm[1].replace(/&amp;/g, '&');
+                if (!/^https?:\/\//i.test(href)) href = 'https://hdfun.in' + (href.charAt(0) === '/' ? href : '/' + href);
+                if (seen2[href]) continue;
+                seen2[href] = 1;
+                var lab = '';
+                try { lab = decodeURIComponent(href.split('/').pop().replace(/\.html$/i,'').replace(/-/g,' ')); } catch (e2) {}
+                part.push({ url: href, title: lab || href, score: reqTitleScore(q, lab) || reqTitleScore(wantTitle, lab) || 20 });
+              }
+            }
+          } catch (e3) {}
+          part.forEach(function(r) {
+            var s2 = reqTitleScore(q, r.title);
+            if (s2 > (r.score || 0)) r.score = s2;
+          });
+          all = all.concat(part);
+          left--;
+          if (left <= 0) done(reqMergeResults(all));
+        });
+      });
+    }
+
+    function reqTmdbHint(t, y, cb) {
+      var key = (typeof CS_TMDB !== 'undefined' && CS_TMDB) ? CS_TMDB : 'b28ca4fbe7f15cd17c1df4869ac2d236';
+      var u = 'https://api.themoviedb.org/3/search/movie?api_key=' + key + '&query=' + encodeURIComponent(t) + '&language=en-US';
+      if (y) u += '&year=' + encodeURIComponent(String(y).replace(/\D/g,'').substring(0,4));
+      fetch(u).then(function(r){ return r.json(); }).then(function(data) {
+        var names = [];
+        ((data && data.results) || []).slice(0, 4).forEach(function(h) {
+          if (h && h.title) names.push(h.title);
+          if (h && h.original_title && names.indexOf(h.original_title) < 0) names.push(h.original_title);
+        });
+        cb(names);
+      }).catch(function(){ cb([]); });
+    }
+
+    var queries = reqQueryVariants(title, year);
+    reqSetStatus('🔍 Soft search…');
+    reqTmdbHint(clean, year, function(tmdbNames) {
+      tmdbNames.forEach(function(n) { if (queries.indexOf(n) < 0) queries.push(n); });
+      queries = queries.slice(0, 6);
+      reqSearchHdfunQueries(queries, title, year, function(results) {
         _reqImportBusy = false;
         reqSetStatus('');
-        reqShowPanel('<div style="color:#f87171;">❌ HDFun pe match nahi mila: <b>' + escHtml(title) + '</b></div>'
-          + '<div style="margin-top:6px;color:#888;font-size:0.75rem;">Manual Auto Import se try karo.</div>');
+        if (!results.length) {
+          reqShowPickList(reqKey, title, year, [], 'HDFun blank. Sahi title se Search again.');
+          db.ref('requests/' + reqKey + '/status').set('pending');
+          toast('Match nahi — manual search', 1);
+          loadRequests();
+          return;
+        }
+        var note = (results[0].score < 55)
+          ? '⚠️ Score low (short/galat name). List se sahi movie choose karo.'
+          : 'Best score <b style="color:#4ade80;">' + results[0].score + '</b>';
+        reqShowPickList(reqKey, title, year, results, note);
         db.ref('requests/' + reqKey + '/status').set('pending');
-        toast('❌ HDFun match nahi', 1);
         loadRequests();
-        return;
-      }
-
-      var top = results.slice(0, 5);
-      var best = top[0];
-      reqShowPanel(
-        '<div style="margin-bottom:8px;">Best match score <b style="color:#4ade80;">' + best.score + '</b></div>'
-        + top.map(function(x, i) {
-            return '<div style="padding:6px 0;border-bottom:1px solid #1a1a1a;display:flex;gap:8px;align-items:center;">'
-              + '<span style="color:#666;width:28px;">#' + (i+1) + '</span>'
-              + '<div style="flex:1;min-width:0;"><div style="font-weight:600;">' + escHtml(x.title) + '</div>'
-              + '<div style="font-size:0.68rem;color:#555;overflow:hidden;text-overflow:ellipsis;">' + escHtml(x.url) + '</div></div>'
-              + '<span style="color:#86efac;font-size:0.75rem;">' + x.score + '</span>'
-              + (i === 0 ? '<button class="btn btn-p" style="padding:5px 10px;font-size:0.72rem;" onclick="reqConfirmImport(\'' + reqKey + '\',' + i + ')">⚡ Import this</button>' : '')
-              + '</div>';
-          }).join('')
-        + '<div style="margin-top:10px;"><button class="btn btn-p" onclick="reqConfirmImport(\'' + reqKey + '\',0)">⚡ Import best match</button> '
-        + '<button class="btn btn-s" onclick="reqCancelImport(\'' + reqKey + '\')">Cancel</button></div>'
-      );
-      window._reqImportCache = { key: reqKey, title: title, year: year, results: top };
-      _reqImportBusy = false;
-      reqSetStatus('Match mil gaya — Import dabao');
-      loadRequests();
+      });
     });
+
   });
 }
+
+function reqManualSearch(reqKey) {
+  var inp = document.getElementById('req-manual-q');
+  var q = (inp && inp.value) ? inp.value.trim() : '';
+  if (!q || q.length < 2) { toast('Search text likho', 1); return; }
+  if (typeof _ffiFetch !== 'function' && typeof _mlProxyFetch !== 'function') {
+    toast('Fetch helper nahi', 1); return;
+  }
+  function fetchFn(url, cb) {
+    if (typeof _ffiFetch === 'function') _ffiFetch(url, cb);
+    else _mlProxyFetch(url, cb);
+  }
+  reqSetStatus('🔍 Manual: ' + q);
+  reqShowPanel('<div>🔍 Searching <b>' + escHtml(q) + '</b>…</div>');
+  var url = 'https://hdfun.in/?s=' + encodeURIComponent(q);
+  fetchFn(url, function(htmlDoc) {
+    var results = [];
+    try { results = reqParseHdfunSearch(htmlDoc, q, '') || []; } catch (e) {}
+    if (!results.length && htmlDoc) {
+      var re = /href=["']((?:https?:\/\/(?:www\.)?hdfun\.in)?\/movie\/\d+\/[^"'#?]+\.html)["']/gi;
+      var mm, seen = {};
+      while ((mm = re.exec(htmlDoc)) !== null) {
+        var href = mm[1].replace(/&amp;/g, '&');
+        if (!/^https?:\/\//i.test(href)) href = 'https://hdfun.in' + (href.charAt(0) === '/' ? href : '/' + href);
+        if (seen[href]) continue;
+        seen[href] = 1;
+        var lab = '';
+        try { lab = decodeURIComponent(href.split('/').pop().replace(/\.html$/i,'').replace(/-/g,' ')); } catch (e2) {}
+        results.push({ url: href, title: lab || href, score: reqTitleScore(q, lab) || 25 });
+      }
+    }
+    results.sort(function(a,b){ return (b.score||0)-(a.score||0); });
+    window._reqImportCache = { key: reqKey, title: q, year: '', results: results.slice(0, 10) };
+    var top = results.slice(0, 10);
+    var htmlP = top.length
+      ? ('<div style="margin-bottom:8px;color:#86efac;">' + top.length + ' result(s) for <b>' + escHtml(q) + '</b></div>' + top.map(function(x,i){
+          return '<div style="padding:8px 0;border-bottom:1px solid #1a1a1a;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'
+            + '<div style="flex:1;"><div style="font-weight:600;">' + escHtml(x.title) + '</div></div>'
+            + '<span style="color:#86efac;">' + (x.score||0) + '</span>'
+            + '<button class="btn btn-p" style="padding:5px 10px;font-size:0.72rem;" onclick="reqConfirmImport(\'' + reqKey + '\',' + i + ')">⚡ Import</button></div>';
+        }).join(''))
+      : '<div style="color:#f87171;">Kuch nahi mila — alag spelling try karo.</div>';
+    htmlP += '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">'
+      + '<input class="si" id="req-manual-q" value="' + escHtml(q) + '" style="flex:1;min-width:160px;"/>'
+      + '<button class="btn btn-s" type="button" onclick="reqManualSearch(\'' + reqKey + '\')">🔍 Search again</button>'
+      + '<button class="btn btn-s" type="button" onclick="reqCancelImport(\'' + reqKey + '\')">Cancel</button></div>';
+    reqShowPanel(htmlP);
+    reqSetStatus('');
+  });
+}
+
 function reqCancelImport(reqKey) {
   window._reqImportCache = null;
   reqShowPanel('');
@@ -12150,9 +12855,9 @@ var HDAUTO_SCAN_URLS = [
   { url: 'https://hdfun.in/category/33/tagalog-vivamax-movies/1.html', cat: 'philippines', label: '🔞 VivaMax / Tagalog' },
   { url: 'https://hdfun.in/category/62/hot-web-series/1.html', cat: 'hot_short_hindi', label: '🔞 Hot Web Series' },
   { url: 'https://hdfun.in/category/79/hot-short-films/1.html', cat: 'hot_short_hindi', label: '🔞 Hot Short Films' },
-  { url: 'https://hdfun.in/category/3/latest-hollywood-hindi-dubbed-movies/1.html', cat: 'hindi_dubbed', label: '🌐 Hollywood Hindi Dubbed' },
-  { url: 'https://hdfun.in/category/5/dual-audio-movies/1.html', cat: 'dual_audio', label: '🎧 Dual Audio' },
   { url: 'https://hdfun.in/category/7/south-indian-hindi-dubbed-movies/1.html', cat: 'south_hindi', label: '🎬 South / Tollywood Hindi' },
+  { url: 'https://hdfun.in/category/5/dual-audio-movies/1.html', cat: 'dual_audio', label: '🎧 Dual Audio' },
+  { url: 'https://hdfun.in/category/3/latest-hollywood-hindi-dubbed-movies/1.html', cat: 'hindi_dubbed', label: '🌐 Hollywood Hindi Dubbed' },
   { url: 'https://hdfun.in/category/25/hollywood-movies/1.html', cat: 'english_movies', label: '🌟 Hollywood English' },
   { url: 'https://hdfun.in/category/13/bollywood-movies/1.html', cat: 'bollywood_hindi', label: '🎭 Bollywood' },
   { url: 'https://hdfun.in/category/35/hindi-web-series/1.html', cat: 'webseries_hindi', label: '📺 Hindi Web Series' },
@@ -12550,6 +13255,7 @@ function hdautoCheckNow() {
             url: u,
             title: (typeof ffiTitleFromUrl === 'function') ? ffiTitleFromUrl(u) : u,
             listCat: c.cat,
+            fromUrl: c.url || '',
             checked: true
           });
         });
@@ -14103,6 +14809,11 @@ function ffiStartImport() {
             var _langMap = {en:'English',hi:'Hindi',ko:'Korean',ja:'Japanese',zh:'Chinese',ta:'Tamil',te:'Telugu',ml:'Malayalam',bn:'Bengali',pa:'Punjabi',th:'Thai',id:'Indonesian',es:'Spanish',fr:'French',de:'German'};
             var ol = String(tmdb.original_language).toLowerCase();
             if (!data.language || data.language.length < 2) data.language = _langMap[ol] || ol;
+            // South Indian original language → mark for category (listCat still wins later)
+            if (/^(ta|te|ml|kn)$/.test(ol)) {
+              data._tmdbSouthLang = true;
+              data.language = _langMap[ol] || data.language;
+            }
           }
           // Cleaner title from TMDB when page title is noisy
           if (tmdb.mediaType === 'movie' || tmdb.mediaType === 'tv') {
@@ -14183,6 +14894,21 @@ function ffiStartImport() {
           if (typeof refineImportCategory === 'function') {
             data.category = refineImportCategory(listCat, tCheck0, data.language || '') || listCat;
           }
+          // South list never becomes hindi_dubbed
+          if (listCat === 'south_hindi' || listCat === 'south' || listCat === 'tollywood') {
+            data.category = 'south_hindi';
+          }
+        }
+        // Ultimate resolve (URL + listCat + TMDB south lang)
+        if (typeof ultimateImportCategory === 'function') {
+          var _u0 = ultimateImportCategory(p, tCheck0, data.language || '', data.language || '');
+          if (_u0) data.category = _u0;
+        }
+        if (data._tmdbSouthLang && (!listCat || listCat === 'hindi_dubbed' || listCat === 'dual_audio')) {
+          // TMDB says Tamil/Telugu/Malayalam/Kannada — force South unless adult
+          if (data.category !== 'philippines' && data.category !== 'hot_short_hindi') {
+            data.category = 'south_hindi';
+          }
         } else if (listCat === 'adult' || (p && p.listCat === 'adult')) {
           data.category = data.category && {philippines:1,hot_short_hindi:1,adult:1}[data.category]
             ? data.category : 'hot_short_hindi';
@@ -14229,6 +14955,10 @@ function ffiStartImport() {
             locked = refineImportCategory(locked, data.title || p.title || '', data.language || '') || locked;
           }
           data.category = locked;
+          // FINAL ASSERT — never lose source category
+          if (locked === 'south_hindi') data.category = 'south_hindi';
+          if (locked === 'bollywood_hindi') data.category = 'bollywood_hindi';
+          if (locked === 'hindi_dubbed' && data.category !== 'south_hindi') data.category = 'hindi_dubbed';
         }
         // Re-assert kdrama ONLY when no listCat (free import).
         // listCat pe refine rakho — blind listCat overwrite South fix ko uda deta tha
@@ -14315,7 +15045,15 @@ function ffiStartImport() {
           obj.category = (typeof refineImportCategory === 'function')
             ? (refineImportCategory(listCat2, tCheck, data.language || '') || listCat2)
             : listCat2;
-        } else if (listCat2 === 'adult') {
+          if (listCat2 === 'south_hindi' || listCat2 === 'south' || listCat2 === 'tollywood') {
+            obj.category = 'south_hindi';
+          }
+        }
+        if (typeof ultimateImportCategory === 'function') {
+          var _u1 = ultimateImportCategory(p, tCheck, data.language || '', data.language || '');
+          if (_u1) obj.category = _u1;
+        }
+        if (listCat2 === 'adult') {
           obj.category = obj.category && {philippines:1,hot_short_hindi:1,adult:1}[obj.category]
             ? obj.category : 'hot_short_hindi';
         }
@@ -14642,9 +15380,22 @@ function ffiStartImport() {
               if (typeof ffiNormalizePanelCategory === 'function') _ac = ffiNormalizePanelCategory(_ac) || _ac;
               obj.category = _ac;
             }
-            // Absolute: listCat never lost
-            if (p && p.listCat) obj.category = (typeof ffiNormalizePanelCategory === 'function')
-              ? (ffiNormalizePanelCategory(p.listCat) || p.listCat) : p.listCat;
+            // Absolute: listCat never lost + URL/TMDB south safety
+            if (typeof ultimateImportCategory === 'function') {
+              var _ult = ultimateImportCategory(p, obj.title || (p && p.title) || '', obj.language || '', (obj.language || ''));
+              if (_ult) obj.category = _ult;
+            } else if (p && p.listCat) {
+              obj.category = (typeof ffiNormalizePanelCategory === 'function')
+                ? (ffiNormalizePanelCategory(p.listCat) || p.listCat) : p.listCat;
+            }
+            // Hard: never allow south list → hindi_dubbed
+            if (p && p.listCat) {
+              var _plc = String(p.listCat).toLowerCase();
+              if (_plc === 'south_hindi' || _plc === 'south' || _plc === 'tollywood') obj.category = 'south_hindi';
+            }
+            if (p && p.fromUrl && /\/category\/7\/|south-indian/i.test(String(p.fromUrl))) {
+              obj.category = 'south_hindi';
+            }
             obj._autoSaved = true;
             if (!obj.title || !String(obj.title).trim()) {
               obj.title = (p && p.title) ? p.title : ('Untitled ' + Date.now());
@@ -20703,6 +21454,148 @@ function subSaveSettings() {
     if (st) st.textContent = s.enabled ? '🟢 System ON' : '⚪ System OFF';
   }).catch(function(e){ toast('Save fail: ' + e.message, 1); });
 }
+
+// ═══ EMAIL NOTIFICATIONS (EmailJS) ═══
+var _emSettings = {
+  onSub: true,
+  onWelcome: true,
+  publicKey: '',
+  serviceId: '',
+  tplWelcome: '',
+  tplSub: '',
+  fromName: 'CineNova'
+};
+function emLoadSettings() {
+  if (!db) return;
+  db.ref('settings/emailNotifications').once('value').then(function(snap) {
+    var s = snap.val() || {};
+    _emSettings.onSub = s.onSub !== false;
+    _emSettings.onWelcome = s.onWelcome !== false;
+    _emSettings.publicKey = s.publicKey || '';
+    _emSettings.serviceId = s.serviceId || '';
+    _emSettings.tplWelcome = s.tplWelcome || '';
+    _emSettings.tplSub = s.tplSub || '';
+    _emSettings.fromName = s.fromName || 'CineNova';
+    var el;
+    el = document.getElementById('em-on-sub'); if (el) el.checked = !!_emSettings.onSub;
+    el = document.getElementById('em-on-welcome'); if (el) el.checked = !!_emSettings.onWelcome;
+    el = document.getElementById('em-public-key'); if (el) el.value = _emSettings.publicKey;
+    el = document.getElementById('em-service-id'); if (el) el.value = _emSettings.serviceId;
+    el = document.getElementById('em-tpl-welcome'); if (el) el.value = _emSettings.tplWelcome;
+    el = document.getElementById('em-tpl-sub'); if (el) el.value = _emSettings.tplSub;
+    el = document.getElementById('em-from-name'); if (el) el.value = _emSettings.fromName;
+  }).catch(function(){});
+}
+function emSaveSettings() {
+  if (!db) { toast('DB nahi', 1); return; }
+  var s = {
+    onSub: !!(document.getElementById('em-on-sub') || {}).checked,
+    onWelcome: !!(document.getElementById('em-on-welcome') || {}).checked,
+    publicKey: ((document.getElementById('em-public-key')||{}).value||'').trim(),
+    serviceId: ((document.getElementById('em-service-id')||{}).value||'').trim(),
+    tplWelcome: ((document.getElementById('em-tpl-welcome')||{}).value||'').trim(),
+    tplSub: ((document.getElementById('em-tpl-sub')||{}).value||'').trim(),
+    fromName: ((document.getElementById('em-from-name')||{}).value||'CineNova').trim() || 'CineNova',
+    updatedAt: Date.now()
+  };
+  _emSettings = s;
+  db.ref('settings/emailNotifications').set(s).then(function() {
+    toast('✅ Email settings saved');
+    var st = document.getElementById('em-status');
+    if (st) st.textContent = 'Saved';
+    try {
+      if (s.publicKey && window.emailjs) emailjs.init({ publicKey: s.publicKey });
+    } catch (e) {}
+  }).catch(function(e){ toast(e.message, 1); });
+}
+function emEnsureInit() {
+  return new Promise(function(resolve, reject) {
+    if (!_emSettings.publicKey || !_emSettings.serviceId) {
+      reject(new Error('EmailJS Public Key + Service ID save karo'));
+      return;
+    }
+    if (!window.emailjs) {
+      reject(new Error('EmailJS library load nahi hui'));
+      return;
+    }
+    try {
+      emailjs.init({ publicKey: _emSettings.publicKey });
+      resolve();
+    } catch (e) { reject(e); }
+  });
+}
+function emSend(templateId, params) {
+  return emEnsureInit().then(function() {
+    return emailjs.send(_emSettings.serviceId, templateId, params);
+  });
+}
+function emSendSubscriptionMail(email, userName, sub) {
+  if (!_emSettings.onSub) return Promise.resolve({ skipped: true });
+  if (!email) return Promise.resolve({ skipped: true, reason: 'no email' });
+  if (!_emSettings.tplSub) return Promise.reject(new Error('Subscription Template ID missing'));
+  var exp = sub && sub.expiresAt ? new Date(sub.expiresAt).toLocaleDateString() : '—';
+  var days = (sub && (sub.durationDays || sub.days)) || '';
+  return emSend(_emSettings.tplSub, {
+    to_email: email,
+    user_name: userName || email.split('@')[0] || 'User',
+    plan: (sub && (sub.planLabel || sub.plan)) || 'Plan',
+    days: String(days),
+    expires: exp,
+    site_url: 'https://www.cinenova.site',
+    from_name: _emSettings.fromName || 'CineNova'
+  });
+}
+function emSendWelcomeMail(email, userName) {
+  if (!_emSettings.onWelcome) return Promise.resolve({ skipped: true });
+  if (!email) return Promise.resolve({ skipped: true, reason: 'no email' });
+  if (!_emSettings.tplWelcome) return Promise.reject(new Error('Welcome Template ID missing'));
+  return emSend(_emSettings.tplWelcome, {
+    to_email: email,
+    user_name: userName || email.split('@')[0] || 'User',
+    site_url: 'https://www.cinenova.site',
+    from_name: _emSettings.fromName || 'CineNova'
+  });
+}
+function emSendTest() {
+  var email = ((document.getElementById('em-manual-email')||{}).value||'').trim()
+    || ((document.getElementById('sub-email')||{}).value||'').trim()
+    || 'cinenovamovies@gmail.com';
+  var st = document.getElementById('em-status');
+  if (st) st.textContent = 'Sending test…';
+  // Prefer subscription template if set, else welcome
+  var tpl = _emSettings.tplSub || _emSettings.tplWelcome;
+  if (!tpl) { toast('Pehle Template ID save karo', 1); return; }
+  var p = {
+    to_email: email,
+    user_name: 'Test User',
+    plan: 'Test Plan',
+    days: '30',
+    expires: new Date(Date.now()+30*864e5).toLocaleDateString(),
+    site_url: 'https://www.cinenova.site',
+    from_name: _emSettings.fromName || 'CineNova'
+  };
+  emSend(tpl, p).then(function() {
+    toast('✅ Test mail sent → ' + email);
+    if (st) st.textContent = 'Test OK → ' + email;
+  }).catch(function(e) {
+    toast('Email fail: ' + (e.text || e.message || e), 1);
+    if (st) st.textContent = 'Fail';
+  });
+}
+function emSendWelcomeManual() {
+  var email = ((document.getElementById('em-manual-email')||{}).value||'').trim();
+  var name = ((document.getElementById('em-manual-name')||{}).value||'').trim();
+  if (!email) { toast('Email likho', 1); return; }
+  emSendWelcomeMail(email, name).then(function(r) {
+    if (r && r.skipped) toast('Welcome OFF hai settings mein', 1);
+    else toast('✅ Welcome mail → ' + email);
+  }).catch(function(e) {
+    toast('Fail: ' + (e.text || e.message || e), 1);
+  });
+}
+try { document.addEventListener('DOMContentLoaded', function(){ setTimeout(emLoadSettings, 1200); }); } catch(e){}
+
+
 function subActivateUid(uid, planKey, email, requestId) {
   if (!db || !uid) return Promise.reject(new Error('uid missing'));
   return db.ref('settings/subscription/plans/' + planKey).once('value').then(function(ps) {
@@ -20756,6 +21649,15 @@ function subActivateManual() {
     toast('✅ Active till ' + new Date(sub.expiresAt).toLocaleDateString());
     subLookupUser();
     if (typeof subLoadActiveUsers === 'function') subLoadActiveUsers();
+    // Auto subscription email
+    var mailTo = email || (sub && sub.email) || '';
+    if (mailTo && typeof emSendSubscriptionMail === 'function') {
+      emSendSubscriptionMail(mailTo, mailTo.split('@')[0], sub).then(function(r) {
+        if (!r || !r.skipped) toast('📧 Subscription mail sent');
+      }).catch(function(e) {
+        toast('Mail fail: ' + (e.text || e.message || e), 1);
+      });
+    }
   }).catch(function(e){ toast('Fail: ' + e.message, 1); });
 }
 function subRevokeManual() {
@@ -20890,9 +21792,18 @@ function subLoadRequests() {
 function subApproveReq(reqId, uid, plan, email) {
   if (!uid) { toast('UID missing', 1); return; }
   if (!confirm('Approve ' + plan + ' for this user?')) return;
-  subActivateUid(uid, plan || 'monthly', email, reqId).then(function() {
+  subActivateUid(uid, plan || 'monthly', email, reqId).then(function(sub) {
     toast('✅ Approved & activated');
     subLoadRequests();
+    if (typeof subLoadActiveUsers === 'function') subLoadActiveUsers();
+    var mailTo = email || (sub && sub.email) || '';
+    if (mailTo && typeof emSendSubscriptionMail === 'function') {
+      emSendSubscriptionMail(mailTo, (mailTo.split('@')[0]||'User'), sub).then(function(r) {
+        if (!r || !r.skipped) toast('📧 Subscription mail sent');
+      }).catch(function(e) {
+        toast('Mail fail: ' + (e.text || e.message || e), 1);
+      });
+    }
   }).catch(function(e){ toast(e.message, 1); });
 }
 function subRejectReq(reqId) {
@@ -20934,9 +21845,78 @@ function csIsOn(k) {
 }
 function csKey(tmdbId) { return 'tmdb_' + tmdbId; }
 
+var _csSiteEnabled = true;
+
+function csUpdateMasterBtn() {
+  var btn = document.getElementById('cs-master-toggle');
+  var st = document.getElementById('cs-master-status');
+  if (btn) {
+    if (_csSiteEnabled) {
+      btn.textContent = '🟢 ON — Site pe show';
+      btn.style.background = '#16a34a';
+      btn.style.color = '#fff';
+    } else {
+      btn.textContent = '🔴 OFF — Site pe hide';
+      btn.style.background = '#dc2626';
+      btn.style.color = '#fff';
+    }
+  }
+  if (st) st.textContent = _csSiteEnabled ? 'Users Home pe Coming Soon dekh rahe hain' : 'Coming Soon row band hai';
+}
+
+function csLoadSiteFlag(cb) {
+  if (!window.db) { _csSiteEnabled = true; csUpdateMasterBtn(); if (cb) cb(); return; }
+  db.ref('settings/comingSoonEnabled').once('value').then(function(snap) {
+    var v = snap.val();
+    _csSiteEnabled = (v === null || v === undefined) ? true : (v === true || v === 'true' || v === 1);
+    csUpdateMasterBtn();
+    if (cb) cb();
+  }).catch(function() {
+    _csSiteEnabled = true;
+    csUpdateMasterBtn();
+    if (cb) cb();
+  });
+}
+
+function csToggleSiteSection() {
+  if (!window.db) { toast('DB not ready', 1); return; }
+  var next = !_csSiteEnabled;
+  db.ref('settings/comingSoonEnabled').set(next).then(function() {
+    _csSiteEnabled = next;
+    csUpdateMasterBtn();
+    toast(next ? '✅ Coming Soon ON (website Home)' : '🛑 Coming Soon OFF (website se hide)');
+  }).catch(function(e) {
+    toast('Save fail: ' + (e && e.message ? e.message : e), 1);
+  });
+}
+
+function csClearAllLive() {
+  if (!confirm('Site pe jitni Coming Soon movies ON hain, sab hata dein?\n(TMDB list rehti hai — sirf On Site clear)')) return;
+  if (!window.db) return;
+  csLoadLive(function() {
+    var keys = Object.keys(_csLive || {});
+    if (!keys.length) { toast('Kuch on-site nahi'); return; }
+    var left = keys.length;
+    keys.forEach(function(k) {
+      db.ref('comingSoon/' + k).remove().then(function() {
+        delete _csLive[k];
+        left--;
+        if (left <= 0) {
+          if (typeof csUpdateCounts === 'function') csUpdateCounts();
+          csRender();
+          if (typeof _csTab !== 'undefined' && _csTab === 'live' && typeof csRenderLive === 'function') csRenderLive();
+          toast('🗑 Sab Coming Soon site se hata diye');
+        }
+      }).catch(function() { left--; });
+    });
+  });
+}
+
 function csInit() {
   if (!window.db) { csSt('DB not ready', false); return; }
-  csLoadLive(function() { csLoadTmdb(); });
+  csLoadSiteFlag(function() {
+    csLoadLive(function() { csLoadTmdb(); });
+  });
 }
 
 function csLoadLive(cb) {
