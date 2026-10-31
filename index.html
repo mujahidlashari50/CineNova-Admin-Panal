@@ -2409,9 +2409,7 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
 </div>
 
 <div class="section" id="sec-settings">
-      <div class="sec-title">⚙️ <span>Settings</span></div>
-
-      <!-- GOFILE TOKEN CARD REMOVED -->
+<!-- GOFILE TOKEN CARD REMOVED -->
 
       <div class="card">
         <h3>Admin Profile</h3>
@@ -2473,7 +2471,7 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
         </div>
         <div class="fgg full">
           <label>API Key</label>
-          <input class="fi" id="playmate-api-key" type="password" placeholder="Playmate API key" autocomplete="off"/>
+          <input class="fi" id="playmate-api-key" type="password" autocomplete="off" type="password" placeholder="Playmate API key" autocomplete="off"/>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
           <button class="btn btn-p" onclick="savePlaymateApiKey()">💾 Save Key</button>
@@ -2536,12 +2534,46 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
 
         </div>
         <div style="margin-top:12px;padding:10px 12px;background:rgba(229,9,20,0.05);border:1px solid rgba(229,9,20,0.12);border-radius:8px;font-size:0.75rem;color:#555;">
-          💡 Toggle ON — Featured Banner will show on website. Toggle OFF — it will be hidden.
+          
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--card2);border:1px solid rgba(255,45,85,0.35);border-radius:9px;">
+            <div>
+              <div style="font-size:0.88rem;font-weight:700;">🔞 Adult Section</div>
+              <div style="font-size:0.72rem;color:var(--grey);margin-top:2px;">Website pe adult categories / posts — OFF = hide (refresh safe)</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:0.72rem;color:var(--grey);" id="sl-adult-status">OFF</span>
+              <div class="toggle-wrap" id="sl-adult-wrap" onclick="toggleSlider('adultSection')"><div class="toggle-btn"></div></div>
+            </div>
+          </div>
+
+💡 Toggle ON — Featured Banner will show on website. Toggle OFF — it will be hidden.
         </div>
       </div>
 
       <!-- GOOGLE LOGIN FIX -->
-      <div class="card" style="margin-top:16px;border-color:rgba(229,9,20,0.3);">
+      
+      <div class="card" id="card-panel-secrets" style="margin-top:16px;border:1px solid rgba(234,179,8,0.35);">
+        <h3>🔐 API Keys (Private)</h3>
+        <div style="color:var(--grey);font-size:0.78rem;margin-bottom:12px;line-height:1.5;">
+          Keys Firebase <code>settings/secrets</code> mein save hoti hain — sirf login admin load karta hai.
+          Page source mein plain key nahi likhi. Public users ko Firebase Rules se read band rakho.
+        </div>
+        <div class="fgg" style="margin-bottom:10px;">
+          <label>TMDB API Key</label>
+          <input class="fi" type="password" id="sec-tmdb-key" placeholder="TMDB key" autocomplete="off" style="font-family:monospace;"/>
+        </div>
+        <div class="fgg" style="margin-bottom:10px;">
+          <label>Playmate API Key (optional)</label>
+          <input class="fi" type="password" id="sec-playmate-key-mirror" placeholder="Same as Playmate card — or save here" autocomplete="off" style="font-family:monospace;"/>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-p" onclick="cvSecretsSaveBtn()">💾 Save Secrets</button>
+          <button type="button" class="btn btn-s" onclick="cvSecretsShowTemp()">👁 Show 3 sec</button>
+        </div>
+        <div id="sec-secrets-status" style="font-size:0.75rem;color:#666;margin-top:8px;"></div>
+      </div>
+
+<div class="card" style="margin-top:16px;border-color:rgba(229,9,20,0.3);">
         <h3>🔐 Google Login Fix (Adult Section)</h3>
         <div style="background:rgba(229,9,20,0.06);border:1px solid rgba(229,9,20,0.2);border-radius:10px;padding:14px;font-size:0.82rem;color:var(--grey);line-height:1.8;">
           <div style="color:#fff;font-weight:700;margin-bottom:8px;">Google Login kaam nahi kar raha? Yeh karo:</div>
@@ -4202,7 +4234,7 @@ var TFA_ENABLED_KEY    = 'cv_2fa_enabled';      // '1' if enabled
 
 var PANEL_SCHEMA_VERSION = '2026.09.14-theme-sync';
 var firebaseConfig = {
-  apiKey: "AIzaSyACX5MktMm99R2ThEbfrtwrh5ZAzT5tCM0",
+  apiKey: "AIzaSyACX5MktMm99R2ThEbfrtwrh5ZAzT5tCM0", // public client key — protect data with Firebase Rules, not by hiding
   authDomain: "cinenova-8987c.firebaseapp.com",
   databaseURL: "https://cinenova-8987c-default-rtdb.firebaseio.com",
   projectId: "cinenova-8987c",
@@ -4621,7 +4653,7 @@ function loadWebsiteSettings() {
     if (s.notice) document.getElementById('ws-notice').value = s.notice;
     if (s.footer) document.getElementById('ws-footer').value = s.footer;
     // Load slider states
-    var sliders = {featuredBanner:'sl-featured', movieOfTheDay:'sl-motd', nowShowing:'sl-nowshowing'};
+    var sliders = {featuredBanner:'sl-featured', movieOfTheDay:'sl-motd', nowShowing:'sl-nowshowing', adultSection:'sl-adult'};
     Object.keys(sliders).forEach(function(key) {
       var prefix = sliders[key];
       var isOn;
@@ -4641,8 +4673,8 @@ function loadWebsiteSettings() {
 }
 
 // ─── Slider toggle function ───
-var sliderStates = {featuredBanner:false, movieOfTheDay:true, nowShowing:true};
-var sliderPrefixes = {featuredBanner:'sl-featured', movieOfTheDay:'sl-motd', nowShowing:'sl-nowshowing'};
+var sliderStates = {featuredBanner:false, movieOfTheDay:true, nowShowing:true, adultSection:false};
+var sliderPrefixes = {featuredBanner:'sl-featured', movieOfTheDay:'sl-motd', nowShowing:'sl-nowshowing', adultSection:'sl-adult'};
 
 function toggleSlider(key) {
   sliderStates[key] = !sliderStates[key];
@@ -4651,9 +4683,14 @@ function toggleSlider(key) {
   var status = document.getElementById(prefix + '-status');
   if (wrap)   wrap.classList.toggle('on', sliderStates[key]);
   if (status) { status.innerText = sliderStates[key] ? 'ON' : 'OFF'; status.style.color = sliderStates[key] ? 'var(--green)' : 'var(--grey)'; }
-  var saveRef = db.ref('settings').update((function(){ var u={}; u['sliders/'+key]=sliderStates[key]; return u; })());
+  var u = {};
+  u['sliders/' + key] = sliderStates[key];
+  // Adult: also mirror root path for older tools
+  if (key === 'adultSection') u['adultSection'] = sliderStates[key];
+  var saveRef = db.ref('settings').update(u);
   saveRef.then(function() {
-    toast((sliderStates[key] ? '✅ ' : '🔴 ') + key + ' ' + (sliderStates[key] ? 'ON' : 'OFF') + ' updated!');
+    var label = (key === 'adultSection') ? 'Adult Section' : key;
+    toast((sliderStates[key] ? '✅ ' : '🔴 ') + label + ' ' + (sliderStates[key] ? 'ON' : 'OFF') + ' updated!');
   }).catch(function(e) { toast('❌ ' + e.message, 1); });
 }
 
@@ -4774,7 +4811,32 @@ document.addEventListener('input', function(e) {
 });
 
 // ═══ TMDB AUTOFILL ═══
-var TMDB_API = 'b28ca4fbe7f15cd17c1df4869ac2d236';
+var TMDB_API = ''; // loaded after admin login from settings/secrets (not in page source)
+var _CV_SECRETS_LOADED = false;
+function cvLoadPanelSecrets(cb) {
+  if (!window.db) { if (cb) cb(); return; }
+  db.ref('settings/secrets').once('value').then(function(snap) {
+    var s = snap.val() || {};
+    if (s.tmdbKey) TMDB_API = String(s.tmdbKey);
+    if (s.playmateKey) {
+      var el = document.getElementById('playmate-api-key');
+      if (el && !el.value) el.value = s.playmateKey;
+    }
+    _CV_SECRETS_LOADED = true;
+    if (cb) cb(s);
+  }).catch(function() { if (cb) cb({}); });
+}
+function cvSavePanelSecrets() {
+  if (!window.db) return Promise.reject();
+  var tmdb = (document.getElementById('sec-tmdb-key') || {}).value || TMDB_API || '';
+  var pm = (document.getElementById('playmate-api-key') || {}).value || '';
+  var data = {};
+  if (tmdb) data.tmdbKey = tmdb;
+  if (pm) data.playmateKey = pm;
+  data.updatedAt = Date.now();
+  return db.ref('settings/secrets').update(data);
+}
+
 var TMDB_IMG_BASE = 'https://image.tmdb.org/t/p/w300';
 
 function tmdbSearch() {
@@ -4839,10 +4901,13 @@ function tmdbFillForm(id, mediaType) {
       // Go to add section
       show('add');
       // ✅ SEO fields auto-fill
-      var autoSlug = (title + (year ? '-' + year : '')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+      var autoSlug = (typeof cvBuildSeoSlug==='function') ? cvBuildSeoSlug(title, year) : (title+(year?'-'+year:'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
       var quality = document.getElementById('fq').value || 'HD';
       var lang = document.getElementById('fl').value || '';
-      var seoTitle = title + (year ? ' (' + year + ')' : '') + (quality ? ' ' + quality : '') + ' Free Download — CineNova';
+      var cat = (document.getElementById('fc') || {}).value || '';
+      var seoTitle = (typeof cvBuildSeoTitlePro==='function')
+        ? cvBuildSeoTitlePro(title, year, lang, cat)
+        : (title + (year ? ' (' + year + ')' : '') + ' Watch Online & Download | CineNova');
       var seoDesc = desc ? desc.substring(0, 155) + (desc.length > 155 ? '...' : '') : 'Watch ' + title + (year ? ' (' + year + ')' : '') + ' free in HD on CineNova. No login required.';
       var seoKeywords = [title, year, lang, genre, 'free movie', 'hd download', 'cinenova'].filter(Boolean).join(', ');
 
@@ -4850,7 +4915,7 @@ function tmdbFillForm(id, mediaType) {
       el = document.getElementById('fseoTitle'); if (el) el.value = seoTitle;
       el = document.getElementById('fseoDesc');  if (el) el.value = seoDesc;
       el = document.getElementById('fseoKeywords'); if (el) el.value = seoKeywords;
-      el = document.getElementById('fseoSlug');  if (el && !el.value) { el.value = autoSlug; var sp=document.getElementById('fseoSlug-preview');if(sp)sp.textContent=autoSlug; }
+      el = document.getElementById('fseoSlug');  if (el) { el.value = autoSlug; var sp=document.getElementById('fseoSlug-preview');if(sp)sp.textContent=autoSlug; }
 
       toast('✅ Data filled! Mp4Moviez se download links dhoonde ja rahe hain...');
       tmdbMp4moviezAutoFill(title, year);
@@ -5513,27 +5578,25 @@ function refineImportCategory(listCat, title, language) {
   if (cat === 'webseries' || cat === 'web_series') cat = 'webseries_hindi';
   if (cat === 'kdrama') cat = 'kdrama_hindi';
   if (cat === 'animation' || cat === 'anime') cat = 'animation_hindi_dubbed';
-
-  // STRICT LOCK: source category set ho to kabhi override NA — TMDB/title se nahi
-  if (cat) {
-    if (typeof ffiNormalizePanelCategory === 'function') {
-      cat = ffiNormalizePanelCategory(cat) || cat;
-    }
-    // south list NEVER becomes hindi_dubbed / english / bollywood
-    if (cat === 'south_hindi') return 'south_hindi';
-    // bollywood list stays bollywood
-    if (cat === 'bollywood_hindi') return 'bollywood_hindi';
-    // hindi_dubbed list stays (unless clear South title → south_hindi)
-    if (cat === 'hindi_dubbed') {
-      if (typeof isSouthTitleBlob === 'function' && isSouthTitleBlob(blob)) return 'south_hindi';
-      return 'hindi_dubbed';
-    }
-    // dual_audio + South title → south_hindi
-    if (cat === 'dual_audio' && typeof isSouthTitleBlob === 'function' && isSouthTitleBlob(blob)) {
-      return 'south_hindi';
-    }
-    return cat;
+  if (typeof ffiNormalizePanelCategory === 'function' && cat) {
+    cat = ffiNormalizePanelCategory(cat) || cat;
   }
+
+  // ═══ ABSOLUTE SOURCE LOCK (HDFun list category wins) ═══
+  // Title mein "Hindi Dubbed" likha ho to bhi source category na todo
+  if (cat === 'south_hindi') return 'south_hindi';
+  if (cat === 'bollywood_hindi') return 'bollywood_hindi';
+  if (cat === 'english_movies') return 'english_movies';
+  if (cat === 'dual_audio') return 'dual_audio';
+  if (cat === 'webseries_hindi') return 'webseries_hindi';
+  if (cat === 'philippines' || cat === 'hot_short_hindi') return cat;
+  if (cat === 'kdrama_hindi' || cat === 'animation_hindi_dubbed') return cat;
+  if (cat === 'hindi_dubbed') {
+    // ONLY move to south if title clearly South language film
+    if (typeof isSouthTitleBlob === 'function' && isSouthTitleBlob(blob)) return 'south_hindi';
+    return 'hindi_dubbed';
+  }
+  if (cat) return cat;
 
   // listCat empty — free detect
   if (typeof isSouthTitleBlob === 'function' && isSouthTitleBlob(blob)) return 'south_hindi';
@@ -6227,18 +6290,50 @@ function filterM(){
 var _amLastAutoSeo = {title:'', desc:'', keywords:'', slug:''};
 var AM_CAT_LABELS = {hollywood:'Hollywood Movie', hollywood_dubbed:'Hollywood Hindi Movie', bollywood:'Bollywood Movie', tollywood:'Tollywood Movie', animation:'Animated Movie', webseries:'Web Series', kdrama:'K-Drama', adult:'Movie'};
 
+
+function cvCleanMovieTitle(title) {
+  return String(title || '')
+    .replace(/\s*\(\s*(19|20)\d{2}\s*\)\s*/g, ' ')
+    .replace(/\s*\[?\s*(19|20)\d{2}\s*\]?\s*/g, ' ')
+    .replace(/\b(19|20)\d{2}\b/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function cvPickYear(title, yearField) {
+  var y = String(yearField || '').replace(/\D/g, '').substring(0, 4);
+  if (y && y.length === 4) return y;
+  var m = String(title || '').match(/\b((?:19|20)\d{2})\b/);
+  return m ? m[1] : '';
+}
+function cvBuildSeoSlug(title, year) {
+  var base = cvCleanMovieTitle(title) || String(title || '');
+  var y = cvPickYear(title, year);
+  var slug = (base + (y ? '-' + y : '')).toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  // collapse accidental double year at end: -2026-2026
+  slug = slug.replace(/-(\d{4})-\1$/g, '-$1');
+  return slug;
+}
+function cvBuildSeoTitlePro(title, year, language, category) {
+  var name = cvCleanMovieTitle(title) || String(title || '').trim();
+  var y = cvPickYear(title, year);
+  var cat = String(category || '').toLowerCase();
+  var lang = String(language || '').toLowerCase();
+  var tag = 'Hindi Dubbed';
+  if (cat === 'english_movies' || /english/.test(lang)) tag = 'English';
+  else if (cat === 'dual_audio' || /dual/.test(lang)) tag = 'Dual Audio';
+  else if (cat === 'south_hindi') tag = 'Hindi Dubbed';
+  else if (cat === 'bollywood_hindi') tag = 'Hindi';
+  else if (/hindi/.test(lang) || cat === 'hindi_dubbed') tag = 'Hindi Dubbed';
+  var out = name + (y ? ' (' + y + ')' : '') + ' ' + tag + ' Watch Online & Download | CineNova';
+  return out.length > 90 ? out.substring(0, 87) + '...' : out;
+}
+
 function amBuildSeoTitle(){
   var title=gv('ft'); if(!title) return '';
-  var year=gv('fy'), lang=gv('fl'), qual=gv('fq'), cat=gv('fc');
-  var catLabel = AM_CAT_LABELS[cat] || 'Movie';
-  var parts=[title];
-  if(year) parts.push('('+year+')');
-  if(lang) parts.push('('+lang+')');
-  if(qual) parts.push(qual);
-  parts.push(catLabel);
-  parts.push('HD Download-CineNova');
-  var out = parts.join(' ');
-  return out.length > 95 ? out.substring(0,92)+'...' : out;
+  var year=gv('fy'), lang=gv('fl'), cat=gv('fc');
+  return cvBuildSeoTitlePro(title, year, lang, cat);
 }
 function amBuildSeoDesc(){
   var title=gv('ft'); if(!title) return '';
@@ -6253,8 +6348,7 @@ function amBuildSeoKeywords(){
 }
 function amBuildSeoSlug(){
   var title=gv('ft'); if(!title) return '';
-  var year=gv('fy');
-  return (title+(year?'-'+year:'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  return cvBuildSeoSlug(title, gv('fy'));
 }
 // force=true → Regenerate button (manual edit ho bhi to override kar do)
 function amAutoGenSeo(force){
@@ -6332,7 +6426,7 @@ function addMovie(){
   var newRef = db.ref('movies').push();
   m.key = newRef.key;
   try { allMovies.unshift(m); refreshMoviesUiFast(); } catch(e){}
-  newRef.set(m).then(function(){
+  newRef.set(m).then(function(){ try{cvAutoTmdbAfterImport(m.key||newRef.key,m);}catch(_t){} 
     toast('✅ Saved! Category: '+cat);clrForm();show('movies');
     try { refreshMoviesUiFast(); } catch(e){}
   }).catch(function(e){toast('❌ '+e.message,1);});
@@ -7798,25 +7892,115 @@ function onEditCatChange(){
   if (chipsE) chipsE.style.display = cat==='adult' ? 'flex' : 'none';
 }
 
+
+function cvAutoTmdbAfterImport(key, movie) {
+  if (!key || !movie || !movie.title) return;
+  if (movie.director && movie.cast && movie.tmdbId) return; // already filled
+  function go() {
+    if (!(typeof TMDB_API !== 'undefined' && TMDB_API)) return;
+    var clean = (typeof cvCleanMovieTitle === 'function') ? cvCleanMovieTitle(movie.title) : movie.title;
+    if (typeof ffiTmdbEnrich !== 'function') return;
+    ffiTmdbEnrich(clean || movie.title, movie.year || '', function(tmdb) {
+      if (!tmdb || !tmdb.tmdbId) {
+        ffiTmdbEnrich(clean || movie.title, '', function(tmdb2) {
+          if (tmdb2 && tmdb2.tmdbId) cvApplyTmdbToKey(key, tmdb2);
+        });
+        return;
+      }
+      cvApplyTmdbToKey(key, tmdb);
+    });
+  }
+  function cvApplyTmdbToKey(k, tmdb) {
+    var updates = {};
+    if (tmdb.director) updates.director = tmdb.director;
+    if (tmdb.cast) updates.cast = tmdb.cast;
+    if (tmdb.backdrop) updates.backdrop = tmdb.backdrop;
+    if (tmdb.tmdbId) updates.tmdbId = tmdb.tmdbId;
+    if (tmdb.duration) updates.duration = tmdb.duration;
+    if (tmdb.poster && !movie.thumbnail) updates.thumbnail = tmdb.poster;
+    // Fix SEO if double year leftover
+    try {
+      if (typeof cvBuildSeoTitlePro === 'function')
+        updates.seoTitle = cvBuildSeoTitlePro(movie.title, movie.year, movie.language, movie.category);
+      if (typeof cvBuildSeoSlug === 'function')
+        updates.seoSlug = cvBuildSeoSlug(movie.title, movie.year);
+    } catch (e) {}
+    if (Object.keys(updates).length && window.db) {
+      db.ref('movies/' + k).update(updates).catch(function(){});
+    }
+  }
+  if (typeof TMDB_API !== 'undefined' && TMDB_API) go();
+  else if (typeof cvLoadPanelSecrets === 'function') {
+    cvLoadPanelSecrets(function(s) {
+      if (s && s.tmdbKey) TMDB_API = s.tmdbKey;
+      go();
+    });
+  }
+}
+
 function fillEditFromTmdb() {
   var title = (document.getElementById('et') || {}).value || '';
   var year = (document.getElementById('ey') || {}).value || '';
   if (!title) { toast('Pehle title likho', 1); return; }
-  toast('TMDB search…');
   function set(id, v) { var el = document.getElementById(id); if (el && v) el.value = v; }
-  ffiTmdbEnrich(title, year, function(tmdb) {
-    if (!tmdb) {
-      toast('TMDB match nahi mila — title short karke try (sirf movie name)', 1);
+  function runEnrich(keyReady) {
+    if (!keyReady && !(typeof TMDB_API !== 'undefined' && TMDB_API)) {
+      toast('❌ TMDB API key missing — Settings → API Keys (Private) mein save karo', 1);
       return;
     }
+    var clean = (typeof cvCleanMovieTitle === 'function') ? cvCleanMovieTitle(title) : title;
+    toast('TMDB search…');
+    ffiTmdbEnrich(clean || title, year, function(tmdb) {
+      if (!tmdb && year) {
+        // retry without year filter
+        ffiTmdbEnrich(clean || title, '', function(tmdb2) {
+          if (!tmdb2) {
+            toast('TMDB match nahi mila — title short karke try (sirf movie name)', 1);
+            return;
+          }
+          applyTmdb(tmdb2);
+        });
+        return;
+      }
+      if (!tmdb) {
+        toast('TMDB match nahi mila — title short karke try (sirf movie name)', 1);
+        return;
+      }
+      applyTmdb(tmdb);
+    });
+  }
+  function applyTmdb(tmdb) {
     set('e-director', tmdb.director);
     set('e-cast', tmdb.cast);
     set('e-backdrop', tmdb.backdrop);
     set('e-tmdbId', tmdb.tmdbId);
     if (tmdb.duration) set('e-duration', tmdb.duration);
     if (tmdb.poster) set('eth', tmdb.poster);
+    // Fix SEO double year if fields present
+    try {
+      var st = document.getElementById('eseoTitle');
+      var ss = document.getElementById('eseoSlug');
+      var cat = (document.getElementById('ec') || {}).value || '';
+      var lang = (document.getElementById('el') || {}).value || '';
+      if (st && typeof cvBuildSeoTitlePro === 'function') st.value = cvBuildSeoTitlePro(title, year, lang, cat);
+      if (ss && typeof cvBuildSeoSlug === 'function') {
+        ss.value = cvBuildSeoSlug(title, year);
+        var sp = document.getElementById('eseoSlug-preview');
+        if (sp) sp.textContent = ss.value;
+      }
+    } catch (eSeo) {}
     toast('✅ Director / Cast / Backdrop / TMDB ID fill — Save karo');
-  });
+  }
+  if (typeof TMDB_API !== 'undefined' && TMDB_API) {
+    runEnrich(true);
+  } else if (typeof cvLoadPanelSecrets === 'function') {
+    cvLoadPanelSecrets(function(s) {
+      if (s && s.tmdbKey) TMDB_API = s.tmdbKey;
+      runEnrich(!!(TMDB_API));
+    });
+  } else {
+    runEnrich(false);
+  }
 }
 
 function editMovie(key){ return openEdit(key); }
@@ -7839,8 +8023,18 @@ function openEdit(key){
   sv('ed4',m.download480p);sv('es4',m.size480);sv('ed7',m.download720p);sv('es7',m.size720);
   sv('ed10',m.download1080p);sv('es10',m.size1080);sv('ed4k',m.download4k);sv('es4k',m.size4k);
   // SEO fields populate karo
-  sv('eseoTitle',m.seoTitle||'');sv('eseoDesc',m.seoDesc||'');sv('eseoKeywords',m.seoKeywords||'');sv('eseoSlug',m.seoSlug||'');
-  var esp=document.getElementById('eseoSlug-preview');if(esp)esp.textContent=m.seoSlug||'slug';
+  var _seoT = m.seoTitle || '';
+  var _seoS = m.seoSlug || '';
+  try {
+    if (_seoT && /\(\s*(19|20)\d{2}\s*\)\s*\(\s*\1\s*\)/.test(_seoT) && typeof cvBuildSeoTitlePro === 'function') {
+      _seoT = cvBuildSeoTitlePro(m.title || '', m.year || '', m.language || '', m.category || '');
+    }
+    if (_seoS && /-(\d{4})-\1$/.test(_seoS) && typeof cvBuildSeoSlug === 'function') {
+      _seoS = cvBuildSeoSlug(m.title || '', m.year || '');
+    }
+  } catch(_e) {}
+  sv('eseoTitle',_seoT);sv('eseoDesc',m.seoDesc||'');sv('eseoKeywords',m.seoKeywords||'');sv('eseoSlug',_seoS);
+  var esp=document.getElementById('eseoSlug-preview');if(esp)esp.textContent=_seoS||'slug';
   if(m.thumbnail)prvw(m.thumbnail,'ep');
   plyrPreview(m.videoUrl||'','ev-preview','ev-plyr-inst');
   loadSsRowsForEdit(m.screenshots||'');
@@ -8679,7 +8873,7 @@ function showPanel(){
   fpHideLock();
   document.getElementById('login-screen').style.display='none';
   document.getElementById('topnav').style.display='flex';
-  document.getElementById('main-panel').style.display='block';
+  document.getElementById('main-panel').style.display='block'; try{cvLoadPanelSecrets(function(s){cvFillSecretsForm(s);});}catch(_s){};
   if(isMobile()) document.getElementById('mob-bottomnav').style.display='flex';
   applyProfile();
   loadAllContent();
@@ -8951,7 +9145,7 @@ function aiImportSelected(){
       Object.keys(links||{}).forEach(function(k){ if(links[k]) obj[k] = links[k]; });
       Object.keys(obj).forEach(function(k){ if(!obj[k]&&k!=='addedAt') delete obj[k]; });
 
-      db.ref('movies').push(obj).then(function(){
+      db.ref('movies').push(obj).then(function(){ try{/* tmdb after push needs key */}catch(_t){} 
         ok++;
         setTimeout(function(){ processNext(n+1); }, 300);
       }).catch(function(){
@@ -10772,7 +10966,7 @@ function reqOneClickImport(reqKey) {
     }
 
     function reqTmdbHint(t, y, cb) {
-      var key = (typeof CS_TMDB !== 'undefined' && CS_TMDB) ? CS_TMDB : 'b28ca4fbe7f15cd17c1df4869ac2d236';
+      var key = (typeof CS_TMDB !== 'undefined' && CS_TMDB) ? CS_TMDB : ((typeof TMDB_API!=='undefined'&&TMDB_API)?TMDB_API:'');
       var u = 'https://api.themoviedb.org/3/search/movie?api_key=' + key + '&query=' + encodeURIComponent(t) + '&language=en-US';
       if (y) u += '&year=' + encodeURIComponent(String(y).replace(/\D/g,'').substring(0,4));
       fetch(u).then(function(r){ return r.json(); }).then(function(data) {
@@ -12851,6 +13045,7 @@ var _hdautoBulkStop = false;
 
 // HDFun category → panel category (label for UI, multi-page bulk)
 var HDAUTO_SCAN_URLS = [
+  /* Live HDFun categories → panel slug (SOURCE OF TRUTH) */
   { url: 'https://hdfun.in/category/11/adult-movies/1.html', cat: 'philippines', label: '🔞 Adult Movies' },
   { url: 'https://hdfun.in/category/33/tagalog-vivamax-movies/1.html', cat: 'philippines', label: '🔞 VivaMax / Tagalog' },
   { url: 'https://hdfun.in/category/62/hot-web-series/1.html', cat: 'hot_short_hindi', label: '🔞 Hot Web Series' },
@@ -12861,7 +13056,9 @@ var HDAUTO_SCAN_URLS = [
   { url: 'https://hdfun.in/category/25/hollywood-movies/1.html', cat: 'english_movies', label: '🌟 Hollywood English' },
   { url: 'https://hdfun.in/category/13/bollywood-movies/1.html', cat: 'bollywood_hindi', label: '🎭 Bollywood' },
   { url: 'https://hdfun.in/category/35/hindi-web-series/1.html', cat: 'webseries_hindi', label: '📺 Hindi Web Series' },
-  { url: 'https://hdfun.in/category/36/hollywood-hindi-dubbed-tv-series/1.html', cat: 'webseries_hindi', label: '📺 Hollywood Hindi Series' }
+  { url: 'https://hdfun.in/category/36/hollywood-hindi-dubbed-tv-series/1.html', cat: 'webseries_hindi', label: '📺 Hollywood Hindi Series' },
+
+
 ];
 
 function hdautoPageUrl(baseUrl, pageNum) {
@@ -13349,26 +13546,24 @@ function hdautoToggleAuto(cb) {
 function ffiDetectListCategory(siteUrl) {
   var su = String(siteUrl || '').toLowerCase();
   if (!su) return '';
-  // ═══ HDFUN exact category IDs → panel slugs (SOURCE OF TRUTH) ═══
+  // ═══ HDFUN exact category IDs → panel slugs (live 2026) ═══
   if (/hdfun\.in|\/category\/\d+\//i.test(su)) {
-    if (/\/category\/11\/|adult-movies/i.test(su) && !/hot-web|hot-short/i.test(su)) return 'philippines';
+    if (/\/category\/11\/|\/adult-movies\//i.test(su) && !/hot-web|hot-short/i.test(su)) return 'philippines';
     if (/\/category\/33\/|vivamax|tagalog/i.test(su)) return 'philippines';
     if (/\/category\/62\/|hot-web-series/i.test(su)) return 'hot_short_hindi';
     if (/\/category\/79\/|hot-short-films/i.test(su)) return 'hot_short_hindi';
-    if (/\/category\/3\/|latest-hollywood-hindi-dubbed|hollywood-hindi-dubbed-movies/i.test(su)) return 'hindi_dubbed';
-    if (/\/category\/5\/|dual-audio/i.test(su)) return 'dual_audio';
     if (/\/category\/7\/|south-indian/i.test(su)) return 'south_hindi';
-    if (/\/category\/25\/|hollywood-movies/i.test(su) && !/hindi/i.test(su)) return 'english_movies';
+    if (/\/category\/5\/|dual-audio/i.test(su)) return 'dual_audio';
+    if (/\/category\/3\/|latest-hollywood-hindi-dubbed|hollywood-hindi-dubbed-movies/i.test(su)) return 'hindi_dubbed';
+    if (/\/category\/25\/|\/hollywood-movies\//i.test(su) && !/hindi/i.test(su)) return 'english_movies';
     if (/\/category\/13\/|bollywood/i.test(su)) return 'bollywood_hindi';
     if (/\/category\/35\/|hindi-web-series/i.test(su)) return 'webseries_hindi';
-    // Hollywood Hindi TV / series → web series (NOT kdrama)
     if (/\/category\/36\/|hollywood-hindi-dubbed-tv/i.test(su)) return 'webseries_hindi';
-    if (/\/category\/103\/|bengali-movies/i.test(su)) return 'bollywood_hindi';
-    if (/\/category\/302\/|bengali-web/i.test(su)) return 'webseries_hindi';
-    if (/\/category\/215\/|punjabi/i.test(su)) return 'bollywood_hindi';
+    // Bengali / Punjabi — NOT wanted (skip import)
+    if (/\/category\/103\/|bengali-movies|\/category\/302\/|bengali-web|\/category\/215\/|punjabi/i.test(su)) return '';
   }
   if (/mmshd\.com/i.test(su)) return 'philippines';
-  // Generic URL keywords (only if no numeric cat matched)
+  // Generic URL keywords (order matters — dual before hindi-dubbed)
   if (/adult-movies|\/adult\/|hot-movies|vivamax|tagalog/i.test(su)) return 'philippines';
   if (/hot-web-series|hot-short/i.test(su)) return 'hot_short_hindi';
   if (/south-indian|tollywood|\btamil\b|\btelugu\b/i.test(su)) return 'south_hindi';
@@ -13378,13 +13573,7 @@ function ffiDetectListCategory(siteUrl) {
   if (/hollywood-hindi|hindi-dubbed/i.test(su)) return 'hindi_dubbed';
   if (/hollywood-movies|english-movies/i.test(su)) return 'english_movies';
   if (/animation|anime/i.test(su)) return 'animation_hindi_dubbed';
-  try {
-    var defEl = document.getElementById('ffi-default-cat');
-    if (defEl && defEl.value) {
-      return (typeof ffiNormalizePanelCategory === 'function')
-        ? (ffiNormalizePanelCategory(defEl.value) || defEl.value) : defEl.value;
-    }
-  } catch (e) {}
+  if (/k-?drama|korean/i.test(su)) return 'kdrama_hindi';
   return '';
 }
 
@@ -15281,9 +15470,9 @@ function ffiStartImport() {
           // hollywood dual-audio / hindi-dubbed already set via listCat or page detect
         }
         // SEO fields — auto-generate (baaki import sources jaisa hi pattern)
-        var slug = (data.title + (data.year?'-'+data.year:'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+        var slug = (typeof cvBuildSeoSlug==='function'?cvBuildSeoSlug(data.title,data.year):(data.title+(data.year?'-'+data.year:''))).toString().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
         if (slug) obj.seoSlug = slug;
-        obj.seoTitle = data.title + (data.year ? ' (' + data.year + ')' : '') + ' Free Download — CineNova';
+        obj.seoTitle = (typeof cvBuildSeoTitlePro==='function') ? cvBuildSeoTitlePro(data.title, data.year, data.language, data.category||obj.category) : (data.title + (data.year ? ' (' + data.year + ')' : '') + ' Watch Online & Download | CineNova');
         obj.seoDesc = data.description
           ? data.description.substring(0,155) + (data.description.length > 155 ? '...' : '')
           : 'Watch ' + data.title + (data.year ? ' (' + data.year + ')' : '') + ' free on CineNova.';
@@ -15926,6 +16115,16 @@ function ffiSaveReviewed() {
     if (!clean.title || !String(clean.title).trim()) clean.title = 'Untitled';
     clean.title = String(clean.title).slice(0, 299);
     if (!clean.addedAt) clean.addedAt = Date.now();
+    // Auto SEO every save
+    try {
+      if (typeof cvBuildSeoSlug === 'function') clean.seoSlug = cvBuildSeoSlug(clean.title, clean.year).substring(0, 80);
+      if (typeof cvBuildSeoTitlePro === 'function') clean.seoTitle = cvBuildSeoTitlePro(clean.title, clean.year, clean.language, clean.category);
+      if (!clean.seoDesc) {
+        var nm = (typeof cvCleanMovieTitle==='function'?cvCleanMovieTitle(clean.title):clean.title);
+        var yy = (typeof cvPickYear==='function'?cvPickYear(clean.title,clean.year):clean.year);
+        clean.seoDesc = ('Watch ' + nm + (yy?' ('+yy+')':'') + ' online and download in HD on CineNova.').substring(0, 155);
+      }
+    } catch (eSeo) {}
     return clean;
   }
   function saveBatch(startIdx) {
@@ -16000,7 +16199,7 @@ function ffiSaveReviewed() {
         var mk = db.ref('movies').push().key;
         var payload = sanitizeMovieForFb(item.obj);
         payload.addedAt = Date.now();
-        db.ref('movies/' + mk).set(payload).then(function(){ savedCount++; j++; one(); })
+        db.ref('movies/' + mk).set(payload).then(function(){ try{cvAutoTmdbAfterImport(mk,payload);}catch(_t){} savedCount++; j++; one(); })
           .catch(function(e){ console.error(e); errCount++; j++; one(); });
       }
       one();
@@ -16202,14 +16401,16 @@ function applyCategoryDefaults(obj) {
   }
 
   // SEO auto
-  if (!obj.seoSlug && obj.title) {
-    obj.seoSlug = (obj.title + (obj.year ? '-' + obj.year : '')).toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').substring(0, 80);
+  // Always normalize SEO (no double year) — auto, no manual
+  if (obj.title && typeof cvBuildSeoSlug === 'function') {
+    obj.seoSlug = cvBuildSeoSlug(obj.title, obj.year).substring(0, 80);
+  } else if (!obj.seoSlug && obj.title) {
+    obj.seoSlug = (typeof cvBuildSeoSlug==='function'?cvBuildSeoSlug(obj.title,obj.year):(obj.title+(obj.year?'-'+obj.year:''))).toString().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').substring(0,80);
   }
-  if (!obj.seoTitle && obj.title) {
-    obj.seoTitle = obj.title + (obj.year ? ' (' + obj.year + ')' : '') +
-      (obj.language ? ' (' + obj.language + ')' : '') +
-      (obj.quality ? ' ' + obj.quality : '') + ' HD Download — CineNova';
+  if (obj.title && typeof cvBuildSeoTitlePro === 'function') {
+    obj.seoTitle = cvBuildSeoTitlePro(obj.title, obj.year, obj.language, obj.category);
+  } else if (!obj.seoTitle && obj.title) {
+    obj.seoTitle = obj.title + (obj.year ? ' (' + obj.year + ')' : '') + ' Watch Online & Download | CineNova';
     if (obj.seoTitle.length > 95) obj.seoTitle = obj.seoTitle.substring(0, 92) + '...';
   }
   if (!obj.seoDesc) {
@@ -21831,7 +22032,7 @@ var _csMovies = [];
 var _csLive = {};
 var _csTab = 'all';
 var _csBusy = {};
-var CS_TMDB = (typeof TMDB_API !== 'undefined' && TMDB_API) ? TMDB_API : 'b28ca4fbe7f15cd17c1df4869ac2d236';
+var CS_TMDB = (typeof TMDB_API !== 'undefined' && TMDB_API) ? TMDB_API : '';
 var CS_IMG = 'https://image.tmdb.org/t/p/w342';
 
 function csSt(msg, ok) {
@@ -22205,6 +22406,125 @@ function csCacheAllTrailers() {
   next();
 }
 
+</script>
+
+
+<script>
+/* ══ Strong Adult Section master switch ══ */
+function setAdultSection(on) {
+  if (!window.db) { try { toast('DB not ready', 1); } catch(e) { alert('DB not ready'); } return; }
+  on = !!on;
+  // Website reads settings/sliders/adultSection — write BOTH for compatibility
+  var updates = {};
+  updates['settings/adultSection'] = on;
+  updates['settings/sliders/adultSection'] = on;
+  db.ref().update(updates).then(function() {
+    var st = document.getElementById('adult-section-status');
+    if (st) {
+      st.textContent = on
+        ? 'Status: ON — website pe adult dikh sakta hai'
+        : 'Status: OFF — website se adult HIDE (refresh safe)';
+      st.style.color = on ? '#4ade80' : '#f87171';
+    }
+    var btnOn = document.getElementById('btn-adult-on');
+    var btnOff = document.getElementById('btn-adult-off');
+    if (btnOn) btnOn.style.opacity = on ? '1' : '0.55';
+    if (btnOff) btnOff.style.opacity = on ? '0.55' : '1';
+    try { toast(on ? '✅ Adult Section ON' : '🛑 Adult Section OFF — site hide'); } catch(e2) {}
+  }).catch(function(e) {
+    try { toast('Fail: ' + (e && e.message ? e.message : e), 1); } catch(e3) { alert('Fail'); }
+  });
+}
+function loadAdultSectionStatus() {
+  if (!window.db) return;
+  // Prefer sliders path (website source of truth), fallback root
+  Promise.all([
+    db.ref('settings/sliders/adultSection').once('value'),
+    db.ref('settings/adultSection').once('value')
+  ]).then(function(arr) {
+    var v = arr[0].val();
+    if (v === null || v === undefined) v = arr[1].val();
+    var on = (v !== false && v !== 'false' && v !== 0);
+    var st = document.getElementById('adult-section-status');
+    if (st) {
+      st.textContent = on ? 'Status: ON' : 'Status: OFF — site pe hide';
+      st.style.color = on ? '#4ade80' : '#f87171';
+    }
+    var btnOn = document.getElementById('btn-adult-on');
+    var btnOff = document.getElementById('btn-adult-off');
+    if (btnOn) btnOn.style.opacity = on ? '1' : '0.55';
+    if (btnOff) btnOff.style.opacity = on ? '0.55' : '1';
+  }).catch(function(){});
+}
+(function(){
+  var _show = window.show;
+  if (typeof _show === 'function') {
+    window.show = function(name) {
+      var r = _show.apply(this, arguments);
+      if (name === 'settings') setTimeout(loadAdultSectionStatus, 250);
+      return r;
+    };
+  }
+  // also load when settings section becomes active
+  setInterval(function() {
+    var sec = document.getElementById('sec-settings');
+    if (sec && sec.classList.contains('active') && !window._cvAdultStatusLoaded) {
+      window._cvAdultStatusLoaded = true;
+      loadAdultSectionStatus();
+    }
+    if (sec && !sec.classList.contains('active')) window._cvAdultStatusLoaded = false;
+  }, 800);
+})();
+</script>
+
+
+<script>
+function cvSecretsSaveBtn() {
+  var tmdbEl = document.getElementById('sec-tmdb-key');
+  var pmEl = document.getElementById('sec-playmate-key-mirror') || document.getElementById('playmate-api-key');
+  var tmdb = (tmdbEl && tmdbEl.value) ? tmdbEl.value.trim() : '';
+  var pm = (pmEl && pmEl.value) ? pmEl.value.trim() : '';
+  if (!window.db) { toast('DB not ready', 1); return; }
+  if (tmdb) TMDB_API = tmdb;
+  var data = { updatedAt: Date.now() };
+  if (tmdb) data.tmdbKey = tmdb;
+  if (pm) data.playmateKey = pm;
+  db.ref('settings/secrets').update(data).then(function() {
+    var st = document.getElementById('sec-secrets-status');
+    if (st) st.textContent = '✅ Secrets saved (private path)';
+    toast('✅ API keys saved privately');
+  }).catch(function(e) { toast('Fail: ' + e.message, 1); });
+}
+function cvSecretsShowTemp() {
+  ['sec-tmdb-key','sec-playmate-key-mirror','playmate-api-key'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.type = 'text'; setTimeout(function(){ el.type = 'password'; }, 3000); }
+  });
+}
+function cvFillSecretsForm(s) {
+  s = s || {};
+  var tmdbEl = document.getElementById('sec-tmdb-key');
+  if (tmdbEl && s.tmdbKey) tmdbEl.value = s.tmdbKey;
+  var pm = document.getElementById('sec-playmate-key-mirror');
+  if (pm && s.playmateKey) pm.value = s.playmateKey;
+  var pm2 = document.getElementById('playmate-api-key');
+  if (pm2 && s.playmateKey && !pm2.value) pm2.value = s.playmateKey;
+}
+// Hook after settings load / show settings
+(function(){
+  var _show = window.show;
+  if (typeof _show === 'function') {
+    window.show = function(name) {
+      var r = _show.apply(this, arguments);
+      if (name === 'settings') {
+        setTimeout(function() {
+          cvLoadPanelSecrets(function(s){ cvFillSecretsForm(s || {}); });
+        }, 300);
+      }
+      return r;
+    };
+  }
+})();
 </script>
 
 </body>
