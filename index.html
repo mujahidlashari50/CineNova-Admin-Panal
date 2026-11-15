@@ -1053,10 +1053,12 @@ td, th, .card, #content {
     <div class="nav-item adult-nav" id="nav-cat-hot_short_hindi" onclick="showCat('hot_short_hindi')" style="padding-left:28px;">Hot Short Movies Hindi dubbed <span class="nav-count" id="cnt-hot_short_hindi">0</span></div>
     
     <div class="nav-section-title">System</div>
+    <div class="nav-item" id="nav-googleseo" onclick="show('movies');setTimeout(function(){var e=document.getElementById('cv-google-seo-card');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},200);" style="color:#a78bfa;font-weight:700;">🔑 Google SEO Fix</div>
     <div class="nav-item" id="nav-tmdb" onclick="show('tmdb')">🔍 TMDB Auto Fill</div>
     <div class="nav-item" id="nav-autoimport" onclick="show('autoimport')">🤖 Auto Import</div>
     <div class="nav-item" id="nav-livesearch" onclick="show('livesearch');setTimeout(function(){var i=document.getElementById('ls-q');if(i)i.focus();},200);" style="color:#4ade80;">🔍 Live Search</div>
     <div class="nav-item" id="nav-ffimport" onclick="show('ffimport')" style="color:#f59e0b;">⚡ HDFun / MMSHD</div>
+    <div class="nav-item" id="nav-mp4z" onclick="show('mp4z')" style="color:#38bdf8;">📥 Mp4Moviez (Manual)</div>
     <div class="nav-item" id="nav-hdauto" onclick="show('hdauto')" style="color:#4ade80;">🔁 HDFun Auto-Import <span class="nav-count" id="hdauto-nav-count" style="background:#4ade80;">NEW</span></div>
     <div class="nav-item" id="nav-mssearch" onclick="show('mssearch')" style="color:#38bdf8;">🔎 Movie Search (HDFun / MMSHD)</div>
     <div class="nav-item" id="nav-jsonexport" onclick="show('jsonexport')" style="color:#34d399;">📦 JSON Export <span id="jb-nav-count" style="background:rgba(52,211,153,0.18);border-radius:10px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">0</span></div>
@@ -1101,6 +1103,11 @@ td, th, .card, #content {
 
     <!-- DASHBOARD -->
     <div class="section active" id="sec-dashboard">
+
+      <div class="card" id="cv-google-seo-card-dash" style="margin-bottom:14px;border:1px solid rgba(167,139,250,0.4);">
+        <div style="font-weight:800;color:#c4b5fd;margin-bottom:8px;">🔑 Google SEO Fix</div>
+        <button type="button" class="btn btn-p" onclick="cvBulkFixAllSeo()" style="width:100%;background:#7c3aed;">Fix SEO for All Movies</button>
+      </div>
       <div class="sec-title">📊 <span>Dashboard</span></div>
       <div class="stats-grid">
         <div class="stat-card"><div class="num" id="st">0</div><div class="lbl">Total Content</div></div>
@@ -1332,6 +1339,17 @@ td, th, .card, #content {
     <!-- ALL CONTENT TABLE -->
     <div class="section" id="sec-movies">
       <div class="sec-title">🎬 All <span>Content</span></div>
+      <div class="card" id="cv-google-seo-card" style="margin-bottom:14px;border:1px solid rgba(167,139,250,0.45);background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(15,15,15,0.95));padding:16px;">
+        <div style="font-size:1.05rem;font-weight:800;color:#ddd;margin-bottom:8px;">🔑 Google SEO Fix</div>
+        <p style="font-size:0.82rem;color:#c4b5fd;line-height:1.5;margin:0 0 12px;">
+          Har movie ka <b>unique Title</b>, <b>Description</b>, <b>Keywords</b> aur clean <b>Slug</b> — Google Search Console requirement.
+          Purani movies ke liye button dabao. Nayi import pe automatic lagta hai.
+        </p>
+        <button type="button" class="btn btn-p" onclick="cvBulkFixAllSeo()" style="width:100%;background:#7c3aed;font-weight:800;padding:14px;font-size:0.95rem;">
+          🔑 Fix Google SEO — All Movies
+        </button>
+        <div style="font-size:0.72rem;color:#888;margin-top:8px;">Complete hone pe green toast aayega. 1–2 min lag sakte hain.</div>
+      </div>
       <div class="search-bar">
         <input class="si" id="srch" placeholder="🔍 Title, Category ya Genre..." oninput="filterM()"/>
         <button class="btn btn-p" onclick="show('add')">+ Add New</button>
@@ -2235,7 +2253,7 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
 
 
 <!-- ═══ SUBSCRIPTION ═══ -->
-<div class="section" id="sec-subs">
+<div class="section" id="sec-subs"><div class="card" style="margin-bottom:12px;"><button type="button" class="btn btn-p" onclick="cvBulkFixAllSeo()" style="width:100%;background:#7c3aed;">🔑 Google SEO Fix — Unique Title + Description (All Movies)</button><div style="font-size:0.75rem;color:#888;margin-top:6px;">Google requirement: har page unique <b>title</b> + <b>description</b> + clean <b>slug</b>. Yeh button purani movies pe lagao. Nayi auto-import pe khud apply hoga. Index Google khud time pe karta hai — 404 URLs sitemap se alag clean karo.</div></div>
   <div class="sec-title">💎 <span>Subscription</span></div>
   <div style="background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.35);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:0.84rem;color:#ddd6fe;line-height:1.65;">
     <b style="color:#fff;">Users ko Watch / Download ke liye paid plan chahiye.</b><br>
@@ -2270,6 +2288,18 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
       </div>
       <div class="fgg"><label>JazzCash — Number</label>
         <input class="fi" id="sub-jc-num" value="03353613905"/>
+      </div>
+      <div class="fgg"><label>Bank Name</label>
+        <input class="fi" id="sub-bank-name" value="Raqami Islamic Digital Bank"/>
+      </div>
+      <div class="fgg"><label>Account Title</label>
+        <input class="fi" id="sub-bank-title" value="Mujahid"/>
+      </div>
+      <div class="fgg"><label>Account Number</label>
+        <input class="fi" id="sub-bank-acc" value="020857992780"/>
+      </div>
+      <div class="fgg"><label>IBAN</label>
+        <input class="fi" id="sub-bank-iban" value="PK36RQMI0000020857992780"/>
       </div>
       <div class="fgg full"><label>Extra note (optional)</label>
         <textarea class="fi" id="sub-pay-note" rows="2" placeholder="Payment ke baad Transaction ID enter karein"></textarea>
@@ -2546,7 +2576,10 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
             </div>
           </div>
 
-💡 Toggle ON — Featured Banner will show on website. Toggle OFF — it will be hidden.
+
+          <button type="button" class="btn btn-p" onclick="cvFixHdfunPosters()" style="margin-top:10px;width:100%;background:#0ea5e9;">🖼️ Fix HDFun Broken Posters (TMDB)</button>
+
+          💡 Toggle ON — Featured Banner will show on website. Toggle OFF — it will be hidden.
         </div>
       </div>
 
@@ -2742,6 +2775,63 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
       </div>
       <div id="ls-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;"></div>
       <div id="ls-empty" style="text-align:center;padding:36px;color:#555;display:none;">Search karke results yahan aayenge</div>
+    </div>
+
+    
+    <!-- MP4MOVIEZ MANUAL IMPORT -->
+    <div class="section" id="sec-mp4z">
+      <div class="sec-title">📥 Mp4Moviez <span>Manual Import</span></div>
+      <div class="card" style="border:1px solid rgba(56,189,248,0.35);">
+        <div style="font-size:0.85rem;color:#7dd3fc;margin-bottom:12px;line-height:1.5;">
+          Sirf <b>manual</b> — auto nahi. Movie page URL paste karo → Fetch → check → <b>Import</b>.<br>
+          Source: <code>https://www.mp4moviez.computer/</code> · Download resolve worker pe (mp4moviezhd) chalega.
+        </div>
+        <div class="fgg full">
+          <label>Movie page URL</label>
+          <input class="fi" id="mp4z-url" placeholder="https://www.mp4moviez.computer/c61875/falling-(2026)-english-movie.html"/>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-p" onclick="mp4zFetchOne()" id="mp4z-fetch-btn" style="background:#0284c7;">🔍 Fetch Movie</button>
+          <button type="button" class="btn btn-s" onclick="document.getElementById('mp4z-url').value='';document.getElementById('mp4z-preview').style.display='none';">Clear</button>
+        </div>
+        <div id="mp4z-status" style="margin-top:10px;font-size:0.82rem;color:#94a3b8;"></div>
+      </div>
+      <div class="card" id="mp4z-preview" style="display:none;margin-top:12px;">
+        <h3 style="margin:0 0 10px;">Preview</h3>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;">
+          <img id="mp4z-poster" src="" alt="" style="width:120px;height:180px;object-fit:cover;border-radius:8px;background:#222;"/>
+          <div style="flex:1;min-width:200px;">
+            <div style="font-weight:700;font-size:1rem;" id="mp4z-title">—</div>
+            <div style="font-size:0.8rem;color:#94a3b8;margin-top:6px;" id="mp4z-meta">—</div>
+            <div style="font-size:0.75rem;color:#64748b;margin-top:8px;word-break:break-all;" id="mp4z-links"></div>
+            <div class="fgg" style="margin-top:10px;">
+              <label>Category (panel)</label>
+              <select class="fi" id="mp4z-cat">
+                <option value="english_movies">English-Movies</option>
+                <option value="hindi_dubbed">Hindi Dubbed</option>
+                <option value="dual_audio">Dual Audio</option>
+                <option value="south_hindi">South Hindi Dubbed</option>
+                <option value="bollywood_hindi">Bollywood Hindi</option>
+                <option value="webseries_hindi">Web-Series Hindi Dubbed</option>
+                <option value="kdrama_hindi">K-Drama Hindi Dubbed</option>
+                <option value="anime_hindi">Anime Hindi Dubbed</option>
+                <option value="hot_short_hindi">Hot Short Hindi</option>
+                <option value="philippines">Philippines Movies</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-p" onclick="mp4zImportOne()" id="mp4z-import-btn" style="margin-top:12px;background:#16a34a;width:100%;">✅ Import This Movie</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <h3 style="margin:0 0 8px;">Category page → list (optional)</h3>
+        <div style="font-size:0.78rem;color:#888;margin-bottom:8px;">Category / home URL se posts list → ek select karke import.</div>
+        <input class="fi" id="mp4z-list-url" placeholder="https://www.mp4moviez.computer/3/hollywood-hindi-movies.html"/>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-s" onclick="mp4zListFetch()">📋 List Posts</button>
+        </div>
+        <div id="mp4z-list" style="margin-top:12px;max-height:320px;overflow-y:auto;"></div>
+      </div>
     </div>
 
     <div class="section" id="sec-ffimport">
@@ -4906,7 +4996,7 @@ function tmdbFillForm(id, mediaType) {
       var lang = document.getElementById('fl').value || '';
       var cat = (document.getElementById('fc') || {}).value || '';
       var seoTitle = (typeof cvBuildSeoTitlePro==='function')
-        ? cvBuildSeoTitlePro(title, year, lang, cat)
+        ? cvBuildSeoTitlePro(title, year, lang, cat, { quality: (typeof gv==='function'?gv('fq'):''), genre: (typeof gv==='function'?gv('fg'):'') })
         : (title + (year ? ' (' + year + ')' : '') + ' Watch Online & Download | CineNova');
       var seoDesc = desc ? desc.substring(0, 155) + (desc.length > 155 ? '...' : '') : 'Watch ' + title + (year ? ' (' + year + ')' : '') + ' free in HD on CineNova. No login required.';
       var seoKeywords = [title, year, lang, genre, 'free movie', 'hd download', 'cinenova'].filter(Boolean).join(', ');
@@ -6315,36 +6405,352 @@ function cvBuildSeoSlug(title, year) {
   slug = slug.replace(/-(\d{4})-\1$/g, '-$1');
   return slug;
 }
-function cvBuildSeoTitlePro(title, year, language, category) {
-  var name = cvCleanMovieTitle(title) || String(title || '').trim();
-  var y = cvPickYear(title, year);
-  var cat = String(category || '').toLowerCase();
-  var lang = String(language || '').toLowerCase();
+
+function cvBuildSeoKeywordsPro(title, year, language, category, quality, genre) {
+  var name = (typeof cvCleanMovieTitle === 'function' ? cvCleanMovieTitle(title) : title) || title || '';
+  var parts = [name, year, language, category, quality, genre, 'watch online', 'download', 'full movie', 'HD', '1080p', 'CineNova'];
+  var seen = {}, out = [];
+  parts.forEach(function(p) {
+    var s = String(p || '').trim();
+    if (!s) return;
+    var k = s.toLowerCase();
+    if (seen[k]) return;
+    seen[k] = 1;
+    out.push(s);
+  });
+  return out.join(', ').substring(0, 200);
+}
+function cvBuildSeoDescPro(title, year, description, category, quality) {
+  var name = (typeof cvCleanMovieTitle === 'function' ? cvCleanMovieTitle(title) : title) || title || '';
+  var y = year ? String(year).replace(/\D/g, '').substring(0, 4) : '';
+  var base = '';
+  if (description && String(description).trim().length > 50) {
+    base = String(description).replace(/\s+/g, ' ').trim();
+  } else {
+    var kind = (/season|series|episode/i.test(String(title||'')) || /web/.test(String(category||''))) ? 'web series' : 'movie';
+    var q = quality ? String(quality).toUpperCase() + ' ' : 'HD ';
+    base = 'Watch ' + name + (y ? ' (' + y + ')' : '') + ' full ' + kind + ' online in ' + q
+      + 'on CineNova. Free stream & download with fast links — no signup required.';
+  }
+  if (base.length > 155) base = base.substring(0, 152) + '...';
+  if (!/cinenova/i.test(base)) {
+    base = (base.length > 140 ? base.substring(0, 140).replace(/\s+\S*$/, '') : base.replace(/\.?\s*$/, '')) + ' | CineNova';
+  }
+  return base;
+}
+
+/* ═══ Mp4Moviez.computer MANUAL import only ═══ */
+window._mp4zDraft = null;
+async function mp4zFetchHtml(url) {
+  var proxies = [
+    function(u){ return 'https://cinenova-dl-download.mujahidlashari50.workers.dev/?url=' + encodeURIComponent(u); },
+    function(u){ return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
+    function(u){ return 'https://corsproxy.io/?' + encodeURIComponent(u); }
+  ];
+  var lastErr = '';
+  for (var i = 0; i < proxies.length; i++) {
+    try {
+      var res = await fetch(proxies[i](url), { credentials: 'omit' });
+      if (!res.ok) { lastErr = 'HTTP ' + res.status; continue; }
+      var txt = await res.text();
+      if (txt && txt.length > 400) return txt;
+      lastErr = 'empty';
+    } catch (e) { lastErr = (e && e.message) || 'fetch fail'; }
+  }
+  throw new Error(lastErr || 'fetch failed');
+}
+function mp4zAbs(base, href) {
+  try { return new URL(href, base).href; } catch(e) { return href; }
+}
+function mp4zGuessCat(title) {
+  var t = String(title || '').toLowerCase();
+  if (/philippine|vivamax|tagalog|18\s*\+|18＋/.test(t)) return 'philippines';
+  if (/hot short|short film/.test(t)) return 'hot_short_hindi';
+  if (/k-?drama|korean/.test(t) && /hindi/.test(t)) return 'kdrama_hindi';
+  if (/anime/.test(t)) return 'anime_hindi';
+  if (/season|web series|complete.*series|nf series/.test(t)) return 'webseries_hindi';
+  if (/south|tollywood|tamil|telugu/.test(t) && /hindi/.test(t)) return 'south_hindi';
+  if (/bollywood/.test(t) || (/\bhindi\b/.test(t) && !/dubbed|english/.test(t))) return 'bollywood_hindi';
+  if (/dual\s*audio/.test(t)) return 'dual_audio';
+  if (/hindi\s*dubbed/.test(t)) return 'hindi_dubbed';
+  if (/english/.test(t)) return 'english_movies';
+  return 'hindi_dubbed';
+}
+function mp4zParseMovie(html, pageUrl) {
+  var title = '';
+  var mt = html.match(/<title>([^<]+)<\/title>/i);
+  if (mt) title = mt[1].replace(/Download\s+/i,'').replace(/\s*[-|].*Mp4moviez.*/i,'').replace(/\s+in\s+HD.*$/i,'').trim();
+  title = title.replace(/\s{2,}/g,' ').trim();
+  var year = '';
+  var ym = title.match(/\((\d{4})\)/) || html.match(/\b(20\d{2})\b/);
+  if (ym) year = ym[1];
+  var poster = '';
+  var im = html.match(/src=["']([^"']*\/cover\/[^"']+)["']/i) || html.match(/src=["']([^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i);
+  if (im) poster = mp4zAbs(pageUrl, im[1]);
+  // intermediate HD download page
+  var dlPage = '';
+  var dlm = html.match(/href=["']([^"']*-(?:hd|download)-?\d+\.html)["']/i) || html.match(/href=["']([^"']*download[^"']*\.html)["']/i);
+  if (dlm) dlPage = mp4zAbs(pageUrl, dlm[1]);
+  var quality = '1080p';
+  if (/720/.test(html)) quality = '1080p';
+  return {
+    title: title,
+    year: year,
+    poster: poster,
+    pageUrl: pageUrl,
+    dlPage: dlPage,
+    quality: quality,
+    category: mp4zGuessCat(title + ' ' + pageUrl)
+  };
+}
+function mp4zParseDlPage(html, baseUrl) {
+  var out = { download480p: '', download720p: '', download1080p: '', dlSourceUrl: baseUrl };
+  // absolute hosts
+  var abs = html.match(/https?:\/\/(?:www\.)?mp4moviezhd\.(?:net|click)[^"'\s]*/gi) || [];
+  if (abs.length) out.download1080p = abs[0];
+  // dl.php quality links
+  var re = /href=["']([^"']*dl\.php\?[^"']+)["'][^>]*>([^<]*)/gi;
+  var m;
+  while ((m = re.exec(html)) !== null) {
+    var u = mp4zAbs(baseUrl, m[1].replace(/&amp;/g,'&'));
+    var lab = (m[2] || '') + u;
+    if (/1080/.test(lab) && !out.download1080p) out.download1080p = u;
+    else if (/720/.test(lab) && !out.download720p) out.download720p = u;
+    else if (/480/.test(lab) && !out.download480p) out.download480p = u;
+  }
+  if (!out.download1080p && out.download720p) out.download1080p = out.download720p;
+  if (!out.download1080p && abs[0]) out.download1080p = abs[0];
+  return out;
+}
+async function mp4zFetchOne() {
+  var url = (document.getElementById('mp4z-url').value || '').trim();
+  var st = document.getElementById('mp4z-status');
+  if (!url || url.indexOf('mp4moviez') < 0) {
+    toast('Valid mp4moviez.computer movie URL do', 1);
+    return;
+  }
+  st.textContent = 'Fetching…';
+  document.getElementById('mp4z-preview').style.display = 'none';
+  try {
+    var html = await mp4zFetchHtml(url);
+    var draft = mp4zParseMovie(html, url);
+    if (!draft.title) throw new Error('Title parse fail');
+    if (draft.dlPage) {
+      st.textContent = 'Download page resolve…';
+      try {
+        var dhtml = await mp4zFetchHtml(draft.dlPage);
+        var links = mp4zParseDlPage(dhtml, draft.dlPage);
+        Object.assign(draft, links);
+        draft.dlSourceUrl = draft.dlPage || url;
+      } catch (e2) {
+        draft.dlSourceUrl = draft.dlPage || url;
+      }
+    } else {
+      draft.dlSourceUrl = url;
+    }
+    window._mp4zDraft = draft;
+    document.getElementById('mp4z-title').textContent = draft.title;
+    document.getElementById('mp4z-meta').textContent = (draft.year || '—') + ' · ' + (draft.category || '') + ' · ' + (draft.quality || '');
+    document.getElementById('mp4z-poster').src = draft.poster || '';
+    document.getElementById('mp4z-links').textContent =
+      'Source: ' + (draft.dlSourceUrl || url) +
+      (draft.download1080p ? '\n1080: ' + draft.download1080p : '') +
+      (draft.download720p ? '\n720: ' + draft.download720p : '');
+    var catEl = document.getElementById('mp4z-cat');
+    if (catEl && draft.category) catEl.value = draft.category;
+    document.getElementById('mp4z-preview').style.display = 'block';
+    st.textContent = 'Ready — category check karke Import dabao';
+    toast('Fetched: ' + draft.title);
+  } catch (e) {
+    st.textContent = 'Error: ' + ((e && e.message) || e);
+    toast('Fetch fail', 1);
+  }
+}
+async function mp4zImportOne() {
+  var d = window._mp4zDraft;
+  if (!d || !d.title) { toast('Pehle Fetch karo', 1); return; }
+  if (!window.db) { toast('Firebase not ready', 1); return; }
+  var cat = (document.getElementById('mp4z-cat') || {}).value || d.category || 'hindi_dubbed';
+  // duplicate by source url
+  try {
+    if (typeof allMovies !== 'undefined' && allMovies && allMovies.length) {
+      var src = (d.pageUrl || '').replace(/\/$/, '');
+      var dup = allMovies.some(function(m) {
+        return (m.dlSourceUrl || m.sourcePageUrl || '') === d.pageUrl ||
+          (m.dlSourceUrl || '') === d.dlSourceUrl ||
+          ((m.title || '').toLowerCase() === d.title.toLowerCase() && String(m.year||'') === String(d.year||''));
+      });
+      if (dup && !confirm('Similar movie already exists. Import anyway?')) return;
+    }
+  } catch (eD) {}
+  var obj = {
+    title: d.title,
+    year: d.year || '',
+    category: cat,
+    language: /english/i.test(d.title) && !/hindi/i.test(d.title) ? 'English' : 'Hindi',
+    quality: d.quality || '1080p',
+    poster: d.poster || '',
+    thumbnail: d.poster || '',
+    dlSourceUrl: d.dlSourceUrl || d.pageUrl,
+    sourcePageUrl: d.pageUrl,
+    download1080p: d.download1080p || d.dlSourceUrl || d.pageUrl,
+    download720p: d.download720p || '',
+    download480p: d.download480p || '',
+    addedAt: Date.now(),
+    source: 'mp4moviez'
+  };
+  if (typeof cvBuildSeoTitlePro === 'function') {
+    obj.seoTitle = cvBuildSeoTitlePro(obj.title, obj.year, obj.language, obj.category, { quality: obj.quality });
+  }
+  if (typeof cvBuildSeoDescPro === 'function') {
+    obj.seoDesc = cvBuildSeoDescPro(obj.title, obj.year, '', obj.category, obj.quality);
+  }
+  if (typeof cvBuildSeoSlug === 'function') {
+    obj.seoSlug = cvBuildSeoSlug(obj.title, obj.year);
+  }
+  if (typeof cvBuildSeoKeywordsPro === 'function') {
+    obj.seoKeywords = cvBuildSeoKeywordsPro(obj.title, obj.year, obj.language, obj.category, obj.quality, '');
+  }
+  try {
+    await db.ref('movies').push(obj);
+    toast('✅ Imported: ' + obj.title);
+    document.getElementById('mp4z-status').textContent = 'Imported: ' + obj.title;
+    try { if (typeof loadAllMovies === 'function') loadAllMovies(); else if (typeof loadAllContent === 'function') loadAllContent(); } catch(e){}
+  } catch (e) {
+    toast('Save fail: ' + ((e && e.message) || e), 1);
+  }
+}
+async function mp4zListFetch() {
+  var url = (document.getElementById('mp4z-list-url').value || '').trim();
+  var box = document.getElementById('mp4z-list');
+  if (!url) { toast('Category/home URL do', 1); return; }
+  box.innerHTML = '<div style="color:#888;">Loading…</div>';
+  try {
+    var html = await mp4zFetchHtml(url);
+    var re = /href=["'](\/c\d+\/[^"']+\.html)["'][^>]*>([^<]{5,120})/gi;
+    var items = [], seen = {}, m;
+    while ((m = re.exec(html)) !== null) {
+      var href = mp4zAbs(url, m[1]);
+      if (seen[href]) continue;
+      seen[href] = 1;
+      items.push({ url: href, title: m[2].replace(/\s+/g,' ').trim() });
+    }
+    // fallback broader
+    if (!items.length) {
+      re = /href=["']([^"']*\/c\d+\/[^"']+\.html)["']/gi;
+      while ((m = re.exec(html)) !== null) {
+        var href2 = mp4zAbs(url, m[1]);
+        if (seen[href2]) continue;
+        seen[href2] = 1;
+        items.push({ url: href2, title: href2.split('/').pop().replace(/\.html$/,'').replace(/-/g,' ') });
+      }
+    }
+    if (!items.length) {
+      box.innerHTML = '<div style="color:#f87171;">No posts found</div>';
+      return;
+    }
+    box.innerHTML = items.slice(0, 80).map(function(it) {
+      return '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">'
+        + '<div style="flex:1;font-size:0.82rem;">' + (it.title || it.url) + '</div>'
+        + '<button type="button" class="btn btn-s" style="padding:6px 10px;font-size:0.75rem;" data-u="' + it.url.replace(/"/g,'') + '" onclick="document.getElementById(\'mp4z-url\').value=this.getAttribute(\'data-u\');mp4zFetchOne();">Fetch</button>'
+        + '</div>';
+    }).join('');
+    toast(items.length + ' posts listed');
+  } catch (e) {
+    box.innerHTML = '<div style="color:#f87171;">' + ((e && e.message) || e) + '</div>';
+  }
+}
+
+function cvBulkFixAllSeo() {
+  if (!window.db || !allMovies || !allMovies.length) { toast('Movies load nahi hue', 1); return; }
+  if (!confirm('Google SEO fix: All ' + allMovies.length + ' movies\\n• Unique Title\\n• Unique Description\\n• Keywords\\n• Clean Slug\\n\\nContinue?')) return;
+  toast('Google SEO fixing 0/' + allMovies.length + '...');
+  var i = 0, ok = 0, fail = 0;
+  function next() {
+    if (i >= allMovies.length) {
+      toast('✅ Google SEO done: ' + ok + ' fixed · ' + fail + ' fail');
+      return;
+    }
+    var m = allMovies[i++];
+    if (!m || !m.key || !m.title) { next(); return; }
+    var title = m.title || '';
+    var seoTitle = cvBuildSeoTitlePro(title, m.year, m.language, m.category, { quality: m.quality, genre: m.genre });
+    var seoDesc = cvBuildSeoDescPro(title, m.year, m.description, m.category, m.quality);
+    var seoKeywords = cvBuildSeoKeywordsPro(title, m.year, m.language, m.category, m.quality, m.genre);
+    var seoSlug = (typeof cvBuildSeoSlug === 'function') ? cvBuildSeoSlug(title, m.year) : '';
+    var updates = {
+      seoTitle: seoTitle,
+      seoDesc: seoDesc,
+      seoKeywords: seoKeywords
+    };
+    if (seoSlug) updates.seoSlug = String(seoSlug).substring(0, 80);
+    db.ref('movies/' + m.key).update(updates).then(function() {
+      ok++;
+      if (i % 20 === 0) toast('Google SEO ' + i + '/' + allMovies.length + '...');
+      setTimeout(next, 25);
+    }).catch(function() { fail++; setTimeout(next, 25); });
+  }
+  next();
+}
+function cvBuildSeoTitlePro(title, year, language, category, extra) {
+  extra = extra || {};
+  var raw = String(title || '').trim();
+  var name = (typeof cvCleanMovieTitle === 'function' ? cvCleanMovieTitle(raw) : raw) || raw;
+  name = name.replace(/\b(full\s*movie|watch\s*online|download|hdrip|web-?dl|bluray)\b/gi, ' ')
+    .replace(/\s{2,}/g, ' ').trim();
+  var y = (typeof cvPickYear === 'function' ? cvPickYear(raw, year) : '') || String(year || '').replace(/\D/g, '').substring(0, 4);
+  if (y && y.length !== 4) y = '';
+  if (y && name) {
+    try {
+      name = name.replace(new RegExp('\\s*\\(' + y + '\\)\\s*', 'g'), ' ')
+        .replace(new RegExp('\\b' + y + '\\b', 'g'), ' ')
+        .replace(/\s{2,}/g, ' ').trim();
+    } catch (eY) {}
+  }
+  var cat = String(category || extra.category || '').toLowerCase();
+  var lang = String(language || extra.language || '').toLowerCase();
+  var quality = String(extra.quality || '').toLowerCase();
+  var genre = String(extra.genre || '').split(',')[0].trim();
   var tag = 'Hindi Dubbed';
-  if (cat === 'english_movies' || /english/.test(lang)) tag = 'English';
-  else if (cat === 'dual_audio' || /dual/.test(lang)) tag = 'Dual Audio';
-  else if (cat === 'south_hindi') tag = 'Hindi Dubbed';
-  else if (cat === 'bollywood_hindi') tag = 'Hindi';
+  if (cat === 'english_movies' || cat === 'hollywood' || (/english/.test(lang) && !/hindi|dual/.test(lang))) tag = 'English';
+  else if (cat === 'dual_audio' || /dual/.test(lang) || /dual\s*audio/i.test(raw)) tag = 'Dual Audio';
+  else if (cat === 'bollywood_hindi' || cat === 'bollywood') tag = 'Bollywood Hindi';
+  else if (cat === 'south_hindi' || cat === 'tollywood') tag = 'South Hindi Dubbed';
+  else if (cat.indexOf('web') >= 0 || /season\s*\d/i.test(raw)) tag = 'Web Series Hindi';
+  else if (cat === 'kdrama' || cat === 'k_drama') tag = 'K-Drama Hindi Dubbed';
+  else if (cat === 'anime_hindi') tag = 'Anime Hindi Dubbed';
+  else if (cat === 'hot_short_hindi') tag = 'Hot Short Hindi';
   else if (/hindi/.test(lang) || cat === 'hindi_dubbed') tag = 'Hindi Dubbed';
-  var out = name + (y ? ' (' + y + ')' : '') + ' ' + tag + ' Watch Online & Download | CineNova';
-  return out.length > 90 ? out.substring(0, 87) + '...' : out;
+  var season = '';
+  var sm = raw.match(/\bseason\s*(\d{1,2})\b/i) || raw.match(/\bS(\d{1,2})\b/i);
+  if (sm) season = 'Season ' + sm[1];
+  var qTag = /1080/.test(quality) ? '1080p' : (/720/.test(quality) ? '720p' : (/480/.test(quality) ? '480p' : 'HD'));
+  var core = name + (y ? ' (' + y + ')' : '');
+  if (season && core.toLowerCase().indexOf('season') < 0) core += ' ' + season;
+  var out = core + ' ' + tag;
+  if (genre && genre.length < 16 && !/unknown|n\/a/i.test(genre)) out += ' ' + genre;
+  out += ' ' + qTag + ' Watch Online & Download | CineNova';
+  out = out.replace(/\s{2,}/g, ' ').trim();
+  if (out.length > 90) {
+    out = core + ' ' + tag + ' ' + qTag + ' Watch Online | CineNova';
+    out = out.replace(/\s{2,}/g, ' ').trim();
+    if (out.length > 90) out = out.substring(0, 87) + '...';
+  }
+  return out;
 }
 
 function amBuildSeoTitle(){
   var title=gv('ft'); if(!title) return '';
   var year=gv('fy'), lang=gv('fl'), cat=gv('fc');
-  return cvBuildSeoTitlePro(title, year, lang, cat);
+  return cvBuildSeoTitlePro(title, year, lang, cat, { quality: gv('fq'), genre: gv('fg') });
 }
 function amBuildSeoDesc(){
   var title=gv('ft'); if(!title) return '';
-  var year=gv('fy'), desc=gv('fd');
-  if(desc) return desc.substring(0,155)+(desc.length>155?'...':'');
-  return 'Watch '+title+(year?' ('+year+')':'')+' free in HD on CineNova. Fast download links, no login required.';
+  return cvBuildSeoDescPro(title, gv('fy'), gv('fd'), gv('fc'), gv('fq'));
 }
 function amBuildSeoKeywords(){
   var title=gv('ft'); if(!title) return '';
-  var year=gv('fy'), lang=gv('fl'), genre=gv('fg'), cat=gv('fc');
-  return [title, year, lang, genre, cat, 'free download', 'hd movie', 'cinenova'].filter(Boolean).join(', ');
+  return cvBuildSeoKeywordsPro(title, gv('fy'), gv('fl'), gv('fc'), gv('fq'), gv('fg'));
 }
 function amBuildSeoSlug(){
   var title=gv('ft'); if(!title) return '';
@@ -7917,11 +8323,12 @@ function cvAutoTmdbAfterImport(key, movie) {
     if (tmdb.backdrop) updates.backdrop = tmdb.backdrop;
     if (tmdb.tmdbId) updates.tmdbId = tmdb.tmdbId;
     if (tmdb.duration) updates.duration = tmdb.duration;
-    if (tmdb.poster && !movie.thumbnail) updates.thumbnail = tmdb.poster;
+    // Prefer TMDB poster — HDFun upload URLs often fail on website
+    if (tmdb.poster) { updates.thumbnail = tmdb.poster; updates.poster = tmdb.poster; }
     // Fix SEO if double year leftover
     try {
       if (typeof cvBuildSeoTitlePro === 'function')
-        updates.seoTitle = cvBuildSeoTitlePro(movie.title, movie.year, movie.language, movie.category);
+        updates.seoTitle = cvBuildSeoTitlePro(movie.title, movie.year, movie.language, movie.category, { quality: movie.quality, genre: movie.genre });
       if (typeof cvBuildSeoSlug === 'function')
         updates.seoSlug = cvBuildSeoSlug(movie.title, movie.year);
     } catch (e) {}
@@ -7936,6 +8343,43 @@ function cvAutoTmdbAfterImport(key, movie) {
       go();
     });
   }
+}
+
+
+function cvFixHdfunPosters() {
+  if (!window.db || !allMovies || !allMovies.length) { toast('Movies load nahi', 1); return; }
+  if (!(typeof TMDB_API !== 'undefined' && TMDB_API)) {
+    if (typeof cvLoadPanelSecrets === 'function') {
+      cvLoadPanelSecrets(function(s){ if(s&&s.tmdbKey){TMDB_API=s.tmdbKey;cvFixHdfunPosters();} else toast('TMDB key Settings mein save karo',1); });
+      return;
+    }
+    toast('TMDB key missing', 1); return;
+  }
+  var list = allMovies.filter(function(m) {
+    var th = String(m.thumbnail || '');
+    return th.indexOf('hdfun.in') >= 0 || th.indexOf('mmshd') >= 0 || !th;
+  });
+  if (!list.length) { toast('Sab posters theek hain'); return; }
+  if (!confirm(list.length + ' movies ke posters TMDB se fix karein?')) return;
+  toast('Fixing posters 0/' + list.length + '...');
+  var i = 0, ok = 0;
+  function next() {
+    if (i >= list.length) { toast('✅ Posters fixed: ' + ok + '/' + list.length); return; }
+    var m = list[i++];
+    var clean = (typeof cvCleanMovieTitle==='function') ? cvCleanMovieTitle(m.title) : m.title;
+    ffiTmdbEnrich(clean || m.title, m.year || '', function(tmdb) {
+      if (tmdb && tmdb.poster) {
+        var u = { thumbnail: tmdb.poster, poster: tmdb.poster };
+        if (tmdb.tmdbId) u.tmdbId = tmdb.tmdbId;
+        if (tmdb.backdrop) u.backdrop = tmdb.backdrop;
+        if (tmdb.director) u.director = tmdb.director;
+        if (tmdb.cast) u.cast = tmdb.cast;
+        db.ref('movies/' + m.key).update(u).then(function(){ ok++; toast('Fixing ' + i + '/' + list.length); next(); })
+          .catch(function(){ next(); });
+      } else next();
+    });
+  }
+  next();
 }
 
 function fillEditFromTmdb() {
@@ -15472,7 +15916,7 @@ function ffiStartImport() {
         // SEO fields — auto-generate (baaki import sources jaisa hi pattern)
         var slug = (typeof cvBuildSeoSlug==='function'?cvBuildSeoSlug(data.title,data.year):(data.title+(data.year?'-'+data.year:''))).toString().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
         if (slug) obj.seoSlug = slug;
-        obj.seoTitle = (typeof cvBuildSeoTitlePro==='function') ? cvBuildSeoTitlePro(data.title, data.year, data.language, data.category||obj.category) : (data.title + (data.year ? ' (' + data.year + ')' : '') + ' Watch Online & Download | CineNova');
+        obj.seoTitle = (typeof cvBuildSeoTitlePro==='function') ? cvBuildSeoTitlePro(data.title, data.year, data.language, data.category||obj.category, { quality: data.quality||obj.quality, genre: data.genre||obj.genre }) : (data.title + (data.year ? ' (' + data.year + ')' : '') + ' Watch Online & Download | CineNova');
         obj.seoDesc = data.description
           ? data.description.substring(0,155) + (data.description.length > 155 ? '...' : '')
           : 'Watch ' + data.title + (data.year ? ' (' + data.year + ')' : '') + ' free on CineNova.';
@@ -16118,7 +16562,7 @@ function ffiSaveReviewed() {
     // Auto SEO every save
     try {
       if (typeof cvBuildSeoSlug === 'function') clean.seoSlug = cvBuildSeoSlug(clean.title, clean.year).substring(0, 80);
-      if (typeof cvBuildSeoTitlePro === 'function') clean.seoTitle = cvBuildSeoTitlePro(clean.title, clean.year, clean.language, clean.category);
+      if (typeof cvBuildSeoTitlePro === 'function') clean.seoTitle = cvBuildSeoTitlePro(clean.title, clean.year, clean.language, clean.category, { quality: clean.quality, genre: clean.genre });
       if (!clean.seoDesc) {
         var nm = (typeof cvCleanMovieTitle==='function'?cvCleanMovieTitle(clean.title):clean.title);
         var yy = (typeof cvPickYear==='function'?cvPickYear(clean.title,clean.year):clean.year);
@@ -16408,15 +16852,24 @@ function applyCategoryDefaults(obj) {
     obj.seoSlug = (typeof cvBuildSeoSlug==='function'?cvBuildSeoSlug(obj.title,obj.year):(obj.title+(obj.year?'-'+obj.year:''))).toString().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').substring(0,80);
   }
   if (obj.title && typeof cvBuildSeoTitlePro === 'function') {
-    obj.seoTitle = cvBuildSeoTitlePro(obj.title, obj.year, obj.language, obj.category);
+    obj.seoTitle = cvBuildSeoTitlePro(obj.title, obj.year, obj.language, obj.category, { quality: obj.quality, genre: obj.genre });
   } else if (!obj.seoTitle && obj.title) {
     obj.seoTitle = obj.title + (obj.year ? ' (' + obj.year + ')' : '') + ' Watch Online & Download | CineNova';
     if (obj.seoTitle.length > 95) obj.seoTitle = obj.seoTitle.substring(0, 92) + '...';
   }
-  if (!obj.seoDesc) {
-    obj.seoDesc = (obj.description || '').substring(0, 155);
-    if ((obj.description || '').length > 155) obj.seoDesc += '...';
-    if (!obj.seoDesc) obj.seoDesc = 'Watch ' + (obj.title || '') + ' free on CineNova.';
+  if (obj.title && typeof cvBuildSeoDescPro === 'function') {
+    obj.seoDesc = cvBuildSeoDescPro(obj.title, obj.year, obj.description, obj.category, obj.quality);
+  }
+  if (obj.title && typeof cvBuildSeoKeywordsPro === 'function') {
+    obj.seoKeywords = cvBuildSeoKeywordsPro(obj.title, obj.year, obj.language, obj.category, obj.quality, obj.genre);
+  }
+  if (obj.title && typeof cvBuildSeoDescPro === 'function') {
+    obj.seoDesc = cvBuildSeoDescPro(obj.title, obj.year, obj.description, obj.category, obj.quality);
+  } else if (!obj.seoDesc) {
+    obj.seoDesc = 'Watch ' + (obj.title || '') + ' free on CineNova.';
+  }
+  if (obj.title && typeof cvBuildSeoKeywordsPro === 'function') {
+    obj.seoKeywords = cvBuildSeoKeywordsPro(obj.title, obj.year, obj.language, obj.category, obj.quality, obj.genre);
   }
   if (!obj.seoKeywords && obj.title) {
     obj.seoKeywords = [obj.title, obj.year, obj.language, obj.category, obj.quality, 'free download', 'HD', 'CineNova']
@@ -21602,6 +22055,10 @@ function subLoadSettings() {
     var epu = document.getElementById('sub-ep-num'); if (epu) epu.value = s.easypaisaNumber || '03353613905';
     var jcn = document.getElementById('sub-jc-name'); if (jcn) jcn.value = s.jazzcashName || 'MUJAHID';
     var jcu = document.getElementById('sub-jc-num'); if (jcu) jcu.value = s.jazzcashNumber || '03353613905';
+    var bn = document.getElementById('sub-bank-name'); if (bn) bn.value = s.bankName || 'Raqami Islamic Digital Bank';
+    var bt = document.getElementById('sub-bank-title'); if (bt) bt.value = s.bankTitle || 'Mujahid';
+    var ba = document.getElementById('sub-bank-acc'); if (ba) ba.value = s.bankAccount || '020857992780';
+    var bi = document.getElementById('sub-bank-iban'); if (bi) bi.value = s.bankIban || 'PK36RQMI0000020857992780';
     var su = document.getElementById('sub-support'); if (su) su.value = s.supportLink || '';
     var p = s.plans || {};
     var set = function(id, v) { var e = document.getElementById(id); if (e) e.value = v; };
@@ -21629,6 +22086,10 @@ function subSaveSettings() {
     easypaisaNumber: ((document.getElementById('sub-ep-num') || {}).value || '03353613905').trim() || '03353613905',
     jazzcashName: ((document.getElementById('sub-jc-name') || {}).value || 'MUJAHID').trim() || 'MUJAHID',
     jazzcashNumber: ((document.getElementById('sub-jc-num') || {}).value || '03353613905').trim() || '03353613905',
+    bankName: ((document.getElementById('sub-bank-name') || {}).value || '').trim() || 'Raqami Islamic Digital Bank',
+    bankTitle: ((document.getElementById('sub-bank-title') || {}).value || '').trim() || 'Mujahid',
+    bankAccount: ((document.getElementById('sub-bank-acc') || {}).value || '').trim() || '020857992780',
+    bankIban: ((document.getElementById('sub-bank-iban') || {}).value || '').trim() || 'PK36RQMI0000020857992780',
     supportLink: ((document.getElementById('sub-support') || {}).value || '').trim(),
     plans: {
       weekly: {
