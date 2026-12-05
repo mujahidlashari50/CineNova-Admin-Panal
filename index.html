@@ -1027,6 +1027,7 @@ td, th, .card, #content {
   <div id="sidebar">
     <div class="nav-section-title">Overview</div>
     <div class="nav-item active" id="nav-dashboard" onclick="show('dashboard')">📊 Dashboard</div>
+    <div class="nav-item" id="nav-live" onclick="show('live')">📡 Live Activity <span class="nav-count" id="live-count">0</span></div>
     
     <div class="nav-section-title">Content</div>
     <div class="nav-item" id="nav-add" onclick="show('add')">➕ Add Movie / Series</div>
@@ -1095,7 +1096,7 @@ td, th, .card, #content {
     <div class="nav-item" id="nav-adtimer" onclick="show('adtimer')">⏱️ Ad Timer Page</div>
     <div class="nav-item" id="nav-adwatch" onclick="show('adwatch')">🎬 Watch Now Ads</div>
     <div class="nav-item" id="nav-push" onclick="show('push')" style="color:#f59e0b;">📢 Push Updates</div>
-    <div class="nav-item" id="nav-subs" onclick="show('subs');setTimeout(function(){try{subLoadSettings();subLoadActiveUsers();subLoadRequests();}catch(e){}},300);" style="color:#a78bfa;">💎 Subscription</div>
+    <div class="nav-item" id="nav-subs" onclick="show('subs');setTimeout(function(){try{subLoadSettings();subLoadActiveUsers();subLoadRequests();subDashLoad();}catch(e){}},300);" style="color:#a78bfa;">💎 Subscription</div>
     <div class="nav-item" id="nav-settings" onclick="show('settings')">⚙️ Settings</div>
   </div>
 
@@ -1643,8 +1644,18 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
     <div class="section" id="sec-motd">
       <div class="sec-title">🎬 Movie of the <span>Day</span></div>
       <div style="background:rgba(250,204,21,0.07);border:1px solid rgba(250,204,21,0.25);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.82rem;color:#fde68a;line-height:1.55;">
-        💡 Manual list: max <strong>20 movies</strong> — website pe rotate. Poster card pe click = add/remove. Search optional.
+        💡 Manual list: <strong>koi limit nahi</strong> — jitni movies chaho select karo, website pe rotate hongi. Poster card pe click = add/remove. Search optional.
         Empty list = automatic (top downloads).
+      </div>
+      <div class="card" style="padding:14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div style="font-weight:800;">🌐 Website pe Movie of the Day</div>
+          <div id="motd-sec-note" style="font-size:0.76rem;color:var(--grey);margin-top:3px;">ON = website pe dikhega · OFF = website se poori tarah hide</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="motd-sec-status" style="font-size:0.82rem;font-weight:800;">ON</span>
+          <div class="toggle-wrap" id="motd-sec-wrap" onclick="toggleSlider('movieOfTheDay')"><div class="toggle-btn"></div></div>
+        </div>
       </div>
       <div id="motd-current" class="card" style="padding:14px;margin-bottom:18px;"></div>
 
@@ -1703,6 +1714,58 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
     </div>
 
     <!-- MOVIE REQUESTS -->
+    <!-- ═══ LIVE ACTIVITY ═══ -->
+    <div class="section" id="sec-live">
+      <div class="sec-title">📡 Live <span>Activity</span></div>
+      <div style="background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.22);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.82rem;color:#86efac;">
+        💡 Website pe kaun online hai, kaun Watch kar raha hai ya Download kar raha hai, aur kaunsi movie kitni baar download / watch hui — sab yahan live dikhta hai. Watch ka data naye theme (main.js) deploy hone ke baad se jama hoga.
+      </div>
+      <div class="stats-grid" style="margin-bottom:14px;">
+        <div class="stat-card"><div class="num" id="lv-online" style="color:#22c55e;">0</div><div class="lbl">🟢 Abhi Online</div></div>
+        <div class="stat-card"><div class="num" id="lv-watching" style="color:#60a5fa;">0</div><div class="lbl">▶️ Dekh rahe (15 min)</div></div>
+        <div class="stat-card"><div class="num" id="lv-dling" style="color:#fbbf24;">0</div><div class="lbl">📥 Download (5 min)</div></div>
+        <div class="stat-card"><div class="num" id="lv-tdl">—</div><div class="lbl">Total Downloads</div></div>
+        <div class="stat-card"><div class="num" id="lv-twatch">—</div><div class="lbl">Total Online Watch</div></div>
+        <div class="stat-card"><div class="num" id="lv-todaydl">—</div><div class="lbl">Aaj Downloads</div></div>
+        <div class="stat-card"><div class="num" id="lv-todaywatch">—</div><div class="lbl">Aaj Watch</div></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-s" style="font-size:0.82rem;" onclick="liveLoadStats(true)">🔄 Refresh</button>
+        <button class="btn btn-s" style="font-size:0.82rem;" onclick="liveCleanup(true)">🧹 Purani online entries saaf</button>
+        <button class="btn btn-s" style="font-size:0.82rem;" onclick="liveDiagnose()">🔍 Diagnose (rules test)</button>
+        <span id="lv-status" style="font-size:0.75rem;color:#777;"></span>
+      </div>
+
+      <div id="lv-diag" style="margin-bottom:14px;font-size:0.8rem;"></div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <h3>👥 Abhi Kon Kya Kar Raha Hai</h3>
+        <div id="lv-active" style="margin-top:10px;font-size:0.82rem;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <h3>📜 Live Activity Feed <span style="font-size:0.7rem;color:#777;font-weight:400;">(har visitor ki har action — naya upar)</span></h3>
+        <div id="lv-feed" style="margin-top:10px;font-size:0.8rem;max-height:420px;overflow:auto;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <h3>📥 Downloads — Konsi Movie Kitni Baar</h3>
+        <input class="fi" id="lv-dl-q" placeholder="Movie search…" oninput="liveRenderTables()" style="margin:8px 0;max-width:320px;"/>
+        <div style="overflow-x:auto;"><div id="lv-dl-table"></div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <h3>▶️ Online Watch — Konsi Movie Kitni Baar</h3>
+        <input class="fi" id="lv-w-q" placeholder="Movie search…" oninput="liveRenderTables()" style="margin:8px 0;max-width:320px;"/>
+        <div style="overflow-x:auto;"><div id="lv-w-table"></div></div>
+      </div>
+
+      <div class="card">
+        <h3>📅 Pichle 7 Din</h3>
+        <div style="overflow-x:auto;"><div id="lv-days" style="margin-top:8px;"></div></div>
+      </div>
+    </div>
+
     <div class="section" id="sec-requests">
       <div class="sec-title">📬 User Requests <span>Board</span></div>
       <div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.82rem;color:#86efac;line-height:1.55;">
@@ -2255,6 +2318,38 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
 <!-- ═══ SUBSCRIPTION ═══ -->
 <div class="section" id="sec-subs"><div class="card" style="margin-bottom:12px;"><button type="button" class="btn btn-p" onclick="cvBulkFixAllSeo()" style="width:100%;background:#7c3aed;">🔑 Google SEO Fix — Unique Title + Description (All Movies)</button><div style="font-size:0.75rem;color:#888;margin-top:6px;">Google requirement: har page unique <b>title</b> + <b>description</b> + clean <b>slug</b>. Yeh button purani movies pe lagao. Nayi auto-import pe khud apply hoga. Index Google khud time pe karta hai — 404 URLs sitemap se alag clean karo.</div></div>
   <div class="sec-title">💎 <span>Subscription</span></div>
+
+  <!-- ===== PAYMENT DASHBOARD ===== -->
+  <div class="card" style="margin-bottom:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <h3 style="margin:0;">💰 Payment Dashboard</h3>
+      <button type="button" class="btn btn-s" onclick="subDashLoad()">🔄 Refresh</button>
+    </div>
+    <div id="sub-dash" style="font-size:0.82rem;"></div>
+  </div>
+
+  <!-- ===== PAYMENT ALERTS ===== -->
+  <div class="card" style="margin-bottom:14px;">
+    <h3>🔔 Naye Payment Alerts</h3>
+    <div style="font-size:0.78rem;color:#9ca3af;line-height:1.6;margin-bottom:10px;">
+      Panel khula ho (phone ya PC) to naya payment request aate hi <b>awaaz + popup + Telegram</b> alert milega, aur popup se hi ek click me <b>Approve</b> kar sakte ho.
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;"><input type="checkbox" id="sub-al-sound" checked/> 🔊 Awaaz</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;"><input type="checkbox" id="sub-al-notif" checked/> 🖥 Browser notification</label>
+      <button type="button" class="btn btn-s" onclick="subAlertAskNotif()">Notification allow karo</button>
+    </div>
+    <div class="fg" style="margin-bottom:10px;">
+      <div class="fgg"><label>Telegram Bot Token</label><input class="fi" id="sub-tg-token" type="password" placeholder="123456:ABC... (@BotFather se)" autocomplete="off"/></div>
+      <div class="fgg"><label>Telegram Chat ID</label><input class="fi" id="sub-tg-chat" placeholder="@userinfobot se apna ID lo"/></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-p" onclick="subAlertSaveCfg()">💾 Save</button>
+      <button type="button" class="btn btn-s" onclick="subAlertTest()">📨 Test message bhejo</button>
+    </div>
+    <div style="font-size:0.72rem;color:#777;margin-top:8px;line-height:1.5;">Token sirf <code>adminSecrets</code> me save hota hai (sirf admin padh sakta hai). Bot ko pehle Telegram me <b>/start</b> zaroor karo.</div>
+  </div>
+
   <div style="background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.35);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:0.84rem;color:#ddd6fe;line-height:1.65;">
     <b style="color:#fff;">Users ko Watch / Download ke liye paid plan chahiye.</b><br>
     1) Neeche plans + payment info save karo<br>
@@ -2588,7 +2683,7 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
       <div class="card" id="card-panel-secrets" style="margin-top:16px;border:1px solid rgba(234,179,8,0.35);">
         <h3>🔐 API Keys (Private)</h3>
         <div style="color:var(--grey);font-size:0.78rem;margin-bottom:12px;line-height:1.5;">
-          Keys Firebase <code>settings/secrets</code> mein save hoti hain — sirf login admin load karta hai.
+          Keys Firebase <code>adminSecrets</code> mein save hoti hain — sirf login admin load karta hai.
           Page source mein plain key nahi likhi. Public users ko Firebase Rules se read band rakho.
         </div>
         <div class="fgg" style="margin-bottom:10px;">
@@ -4259,6 +4354,10 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
         </div>
       </div>
     </div>
+    <label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:0.82rem;color:#86efac;cursor:pointer;">
+      <input type="checkbox" id="e-bump-front" checked style="width:16px;height:16px;accent-color:#e50914;"/>
+      ⬆ Save pe post website ke front pe sabse upar aaye (latest ban jaye)
+    </label>
     <div class="form-actions">
       <button class="btn btn-p" onclick="saveEdit()">💾 Save Changes</button>
       <button class="btn btn-s" onclick="closeEdit()">Cancel</button>
@@ -4300,7 +4399,7 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
 // ADMIN_UID: Firebase Auth Users se (Aug 20, 2026 — mujahidlashari50@gmail.com)
 // Purane Google / dusre UIDs reject — sirf yeh UID panel open kar sakta hai.
 var ADMIN_EMAIL = 'mujahidlashari50@gmail.com';
-var ADMIN_UID   = '7Nmyu4ioHQbqkkHuwwQ41vxWTke2';
+var ADMIN_UID   = 'pjFTwG2yOAfIML4rEwaFgYVuHk42';
 var ADMIN_NAME_KEY = 'cv_admin_name';
 var ADMIN_PIC_KEY  = 'cv_admin_pic';
 var SITE_URL_KEY   = 'cv_site_url';
@@ -4759,6 +4858,7 @@ function loadWebsiteSettings() {
       if (wrap) { wrap.classList.toggle('on', isOn); }
       if (status) { status.innerText = isOn ? 'ON' : 'OFF'; status.style.color = isOn ? 'var(--green)' : 'var(--grey)'; }
     });
+    try{motdSyncToggleUI();}catch(eM){}
   });
 }
 
@@ -4773,6 +4873,7 @@ function toggleSlider(key) {
   var status = document.getElementById(prefix + '-status');
   if (wrap)   wrap.classList.toggle('on', sliderStates[key]);
   if (status) { status.innerText = sliderStates[key] ? 'ON' : 'OFF'; status.style.color = sliderStates[key] ? 'var(--green)' : 'var(--grey)'; }
+  try{motdSyncToggleUI();}catch(eM){}
   var u = {};
   u['sliders/' + key] = sliderStates[key];
   // Adult: also mirror root path for older tools
@@ -4905,8 +5006,18 @@ var TMDB_API = ''; // loaded after admin login from settings/secrets (not in pag
 var _CV_SECRETS_LOADED = false;
 function cvLoadPanelSecrets(cb) {
   if (!window.db) { if (cb) cb(); return; }
-  db.ref('settings/secrets').once('value').then(function(snap) {
-    var s = snap.val() || {};
+  // Keys ab 'adminSecrets' (sirf admin) me hain. Purani 'settings/secrets' (public tha) se ek baar auto-migrate.
+  db.ref('adminSecrets').once('value').then(function(snap) {
+    if (snap.exists()) return snap.val();
+    return db.ref('settings/secrets').once('value').then(function(old) {
+      var ov = old.val();
+      if (!ov) return {};
+      return db.ref('adminSecrets').set(ov)
+        .then(function(){ return db.ref('settings/secrets').remove(); })
+        .then(function(){ return ov; });
+    });
+  }).then(function(s) {
+    s = s || {};
     if (s.tmdbKey) TMDB_API = String(s.tmdbKey);
     if (s.playmateKey) {
       var el = document.getElementById('playmate-api-key');
@@ -4924,7 +5035,7 @@ function cvSavePanelSecrets() {
   if (tmdb) data.tmdbKey = tmdb;
   if (pm) data.playmateKey = pm;
   data.updatedAt = Date.now();
-  return db.ref('settings/secrets').update(data);
+  return db.ref('adminSecrets').update(data);
 }
 
 var TMDB_IMG_BASE = 'https://image.tmdb.org/t/p/w300';
@@ -5242,68 +5353,236 @@ function msExtractPosts(html, site, siteUrl) {
   return out;
 }
 
+// ── Movie Search v2 (HDFun + MMSHD): search endpoints + listing-pages scan (progressive) + local index ──
+var _msToken = 0;
+var _msIndex = null;
+var MS_IDX_KEY = 'ms_idx_v1';
+function msIdxLoad() {
+  if (_msIndex) return _msIndex;
+  _msIndex = {};
+  try {
+    var raw = localStorage.getItem(MS_IDX_KEY);
+    if (raw) JSON.parse(raw).forEach(function(r) { if (r && r.url) _msIndex[r.url] = r; });
+  } catch (e) {}
+  return _msIndex;
+}
+function msIdxSave() {
+  try {
+    var ix = msIdxLoad();
+    var arr = Object.keys(ix).map(function(k) { return { url: ix[k].url, title: ix[k].title, thumb: ix[k].thumb || '', site: ix[k].site }; });
+    if (arr.length > 6000) arr = arr.slice(arr.length - 6000);
+    localStorage.setItem(MS_IDX_KEY, JSON.stringify(arr));
+  } catch (e) {}
+}
+function msIdxAdd(list) {
+  var ix = msIdxLoad();
+  list.forEach(function(r) {
+    if (!r || !r.url) return;
+    if (!ix[r.url]) ix[r.url] = { url: r.url, title: r.title, thumb: r.thumb || '', site: r.site };
+    else if (r.thumb && !ix[r.url].thumb) ix[r.url].thumb = r.thumb;
+  });
+}
+// HDFun + MMSHD (same CMS): /movie/ID/slug.html  (MMSHD par /dl/slug bhi)
+function msParseAll(html, site) {
+  if (!html || html.length < 200) return [];
+  var isM = (site === 'mmshd');
+  var base = isM ? 'https://www.mmshd.com' : 'https://hdfun.in';
+  var hostRe = isM ? '(?:www\\.)?mmshd\\.com' : '(?:www\\.)?hdfun\\.in';
+  var pathRe = isM
+    ? '\\/(?:movie\\/\\d+\\/[^"\'#?\\s<>]+|dl\\/[a-z0-9][a-z0-9\\-]{4,}[^"\'#?\\s<>]*)'
+    : '\\/movie\\/\\d+\\/[^"\'#?\\s<>]+\\.html';
+  var out = [], seen = {};
+  function titleFromUrl(u) {
+    try {
+      var seg = u.split('/').filter(Boolean).pop().replace(/\.html$/i, '');
+      return decodeURIComponent(seg).replace(/[-_+]+/g, ' ').replace(/\s+/g, ' ').trim();
+    } catch (e) { return ''; }
+  }
+  function thumbNear(idx) {
+    var chunk = html.substring(Math.max(0, idx - 600), Math.min(html.length, idx + 800));
+    var im = chunk.match(/(?:src|data-src|data-original)=["']([^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i);
+    if (!im) return '';
+    var t = im[1];
+    if (t.indexOf('//') === 0) t = 'https:' + t;
+    else if (t.charAt(0) === '/') t = base + t;
+    return t;
+  }
+  function add(href, lab, idx) {
+    href = String(href || '').replace(/&amp;/g, '&').split('#')[0].split('?')[0].trim();
+    if (!href) return;
+    if (!/^https?:\/\//i.test(href)) href = base + (href.charAt(0) === '/' ? href : '/' + href);
+    if (/\/download\/dl\//i.test(href)) return;
+    if (typeof ffiIsRealPostUrl === 'function' && !ffiIsRealPostUrl(href, base)) return;
+    if (seen[href]) {
+      if (lab && lab.length > seen[href].title.length) seen[href].title = lab;
+      return;
+    }
+    var t = String(lab || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t || t.length < 3) t = titleFromUrl(href);
+    var r = { url: href, title: t, thumb: thumbNear(idx), site: site };
+    seen[href] = r;
+    out.push(r);
+  }
+  var reA = new RegExp('href=["\']((?:https?:\\/\\/' + hostRe + ')?' + pathRe + ')["\'][^>]*>([\\s\\S]{0,220}?)<\\/a>', 'gi');
+  var m;
+  while ((m = reA.exec(html)) !== null) add(m[1], m[2], m.index);
+  var reB = new RegExp('href=["\']((?:https?:\\/\\/' + hostRe + ')?' + pathRe + ')["\']', 'gi');
+  while ((m = reB.exec(html)) !== null) add(m[1], '', m.index);
+  return out;
+}
+
 function msSearch() {
   var q = String((document.getElementById('ms-q') || {}).value || '').trim();
   if (q.length < 2) { toast('Movie name likho', 1); return; }
   if (typeof _ffiFetch !== 'function') { toast('Fetch helper missing', 1); return; }
+  var useH = !!(document.getElementById('ms-hdfun') || {}).checked;
+  var useM = !!(document.getElementById('ms-mmshd') || {}).checked;
+  if (!useH && !useM) { toast('Kam az kam 1 site select karo', 1); return; }
 
-  var sites = [];
-  if ((document.getElementById('ms-hdfun') || {}).checked) {
-    sites.push({ id: 'hdfun', url: 'https://hdfun.in/?s=' + encodeURIComponent(q), label: 'HDFun' });
-  }
-  if ((document.getElementById('ms-mmshd') || {}).checked) {
-    sites.push({ id: 'mmshd', url: 'https://www.mmshd.com/?s=' + encodeURIComponent(q), label: 'MMSHD' });
-  }
-  if (!sites.length) { toast('Kam az kam 1 site select karo', 1); return; }
-
-  _msResults = [];
+  var tok = ++_msToken;
   var btn = document.getElementById('ms-btn');
   var st = document.getElementById('ms-status');
-  var box = document.getElementById('ms-results');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Searching…'; }
-  if (st) st.textContent = '⏳ ' + sites.length + ' site(s) pe search…';
-  if (box) box.innerHTML = '';
-  document.getElementById('ms-import-btn').disabled = true;
+  var impBtn = document.getElementById('ms-import-btn');
+  if (btn) { btn.disabled = false; btn.textContent = '🔍 Search'; }
+  if (impBtn) impBtn.disabled = true;
+  _msResults = [];
+  msResRender();
+  function setSt(html) { if (st) st.innerHTML = html; }
+  setSt('⏳ "' + q.replace(/</g, '') + '" search…');
 
-  var done = 0;
-  sites.forEach(function(site) {
-    _ffiFetch(site.url, function(html) {
-      done++;
-      var posts = msExtractPosts(html || '', site.id, site.url);
-      // score filter — keep decent matches
-      posts.forEach(function(p) {
-        p.score = msTitleScore(q, p.title);
-        p.listCat = site.id === 'mmshd' ? 'adult' : '';
-        p.fromUrl = site.url;
-        if (p.score >= 40 || site.id === 'mmshd') {
-          _msResults.push(p);
-        } else if (p.score >= 25) {
-          p.checked = false;
-          _msResults.push(p);
-        }
-      });
-      if (st) st.textContent = '⏳ ' + done + '/' + sites.length + ' — found ' + _msResults.length;
-      if (done >= sites.length) {
-        // dedupe by url
-        var seen = {}, uniq = [];
-        _msResults.sort(function(a, b) { return (b.score || 0) - (a.score || 0); });
-        _msResults.forEach(function(p) {
-          if (seen[p.url]) return;
-          seen[p.url] = 1;
-          uniq.push(p);
-        });
-        _msResults = uniq;
-        if (btn) { btn.disabled = false; btn.textContent = '🔍 Search'; }
-        if (st) st.innerHTML = '✅ <b>' + _msResults.length + '</b> posts — "' + q.replace(/</g, '') + '"';
-        msRender();
-        document.getElementById('ms-import-btn').disabled = _msResults.length === 0;
-        toast(_msResults.length + ' posts found');
+  var q2 = q.replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b(1080p|720p|480p|hindi|dubbed|full\s*movie|movie|download)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+  var want = q2.length >= 2 ? q2 : q;
+  var enabled = {}; enabled.hdfun = useH; enabled.mmshd = useM;
+
+  var found = {};
+  var paintTimer = null, lastPaint = 0;
+  function paint(force) {
+    var now = Date.now();
+    if (!force && now - lastPaint < 500) {
+      if (!paintTimer) paintTimer = setTimeout(function() { paintTimer = null; if (tok === _msToken) paint(true); }, 520);
+      return;
+    }
+    lastPaint = now;
+    _msResults.sort(function(a, b) { return (b.score || 0) - (a.score || 0); });
+    if (_msResults.length && _msResults[0].score >= 70) _msResults = _msResults.filter(function(r) { return r.checked || r.score >= 50; });
+    if (_msResults.length > 40) _msResults.length = 40;
+    msResRender();
+  }
+  function addMatches(list) {
+    var changed = false;
+    list.forEach(function(r) {
+      if (!r || !r.url || !enabled[r.site]) return;
+      var ex = found[r.url];
+      if (ex) { if (r.thumb && !ex.thumb) { ex.thumb = r.thumb; changed = true; } return; }
+      var sc = Math.max(lsScore(want, r.title), lsScore(q, r.title));
+      if (sc < 30) return;
+      var item = { url: r.url, title: r.title, thumb: r.thumb || '', site: r.site, score: sc,
+        checked: false, listCat: r.site === 'mmshd' ? 'adult' : '', fromUrl: r.url };
+      found[r.url] = item;
+      _msResults.push(item);
+      changed = true;
+    });
+    if (changed) paint(false);
+  }
+
+  // Phase 0 — jama index se foran
+  var ix = msIdxLoad();
+  addMatches(Object.keys(ix).map(function(k) { return ix[k]; }));
+  paint(true);
+
+  // Phase A — site search endpoints (parallel)
+  var enc = encodeURIComponent(want);
+  var tasksA = [];
+  if (useH) ['https://hdfun.in/?s=' + enc, 'https://hdfun.in/search?q=' + enc, 'https://hdfun.in/search/' + enc + '.html']
+    .forEach(function(u) { tasksA.push({ u: u, site: 'hdfun' }); });
+  if (useM) ['https://www.mmshd.com/?s=' + enc, 'https://www.mmshd.com/search?q=' + enc, 'https://www.mmshd.com/search/' + enc + '.html']
+    .forEach(function(u) { tasksA.push({ u: u, site: 'mmshd' }); });
+  var pendingA = tasksA.length, okFetch = 0, scanned = 0;
+
+  // Phase B — listing pages scan (newest first, page by page)
+  var cats = [];
+  if (useH && typeof HDAUTO_SCAN_URLS !== 'undefined') {
+    var seenC = {};
+    HDAUTO_SCAN_URLS.forEach(function(c) { if (c && c.url && !seenC[c.url]) { seenC[c.url] = 1; cats.push({ url: c.url, site: 'hdfun' }); } });
+  }
+  if (useM) {
+    ['https://www.mmshd.com/category/1/new-releases-movies/1.html',
+     'https://www.mmshd.com/category/2/hot-web-series-desi/1.html',
+     'https://www.mmshd.com/category/8/hot-short-films/1.html'
+    ].forEach(function(u) { cats.push({ url: u, site: 'mmshd' }); });
+  }
+  var MAXP = 8, queue = [];
+  for (var pg = 1; pg <= MAXP; pg++) cats.forEach(function(c) { queue.push({ c: c, p: pg }); });
+  var totalTasks = queue.length;
+  var dead = {}, maxByCat = {}, activeW = 0, stop = false, finished = false;
+
+  function strongCount() { return _msResults.filter(function(r) { return (r.score || 0) >= 70; }).length; }
+  function statusLive() {
+    var n = _msResults.length;
+    setSt('🔎 "' + q.replace(/</g, '') + '" — <b>' + n + '</b> mili · scan ' + scanned + '/' + totalTasks + ' pages…');
+  }
+  function finalize() {
+    if (finished || tok !== _msToken) return;
+    finished = true;
+    msIdxSave();
+    paint(true);
+    if (_msResults.length) { setSt('✅ <b>' + _msResults.length + '</b> posts — "' + q.replace(/</g, '') + '"'); toast(_msResults.length + ' posts found'); }
+    else if (!okFetch) setSt('<span style="color:#f87171;">❌ Site fetch nahi hua (proxy/worker down?) — thodi der baad dobara try karo</span>');
+    else setSt('<span style="color:#f87171;">❌ "' + q.replace(/</g, '') + '" latest pages mein nahi mili — spelling check karo ya URL se import karo</span>');
+  }
+  function maybeFinish() {
+    if (tok !== _msToken) return;
+    if (pendingA <= 0 && activeW === 0 && (stop || !queue.length)) finalize();
+  }
+
+  tasksA.forEach(function(t) {
+    _ffiFetch(t.u, function(doc) {
+      pendingA--;
+      if (tok !== _msToken) return;
+      if (doc) {
+        okFetch++;
+        var all = msParseAll(doc, t.site);
+        msIdxAdd(all);
+        addMatches(all);
       }
+      statusLive();
+      maybeFinish();
     });
   });
+
+  function work() {
+    if (tok !== _msToken) return;
+    while (queue.length && dead[queue[0].c.url]) queue.shift();
+    if (stop || !queue.length) { maybeFinish(); return; }
+    var t = queue.shift();
+    activeW++;
+    _ffiFetch(hdautoPageUrl(t.c.url, t.p), function(html) {
+      activeW--;
+      if (tok !== _msToken) return;
+      scanned++;
+      if (!html) {
+        dead[t.c.url] = 1;
+      } else {
+        okFetch++;
+        var all = msParseAll(html, t.c.site);
+        if (!all.length) dead[t.c.url] = 1;
+        else { msIdxAdd(all); addMatches(all); }
+        if (t.p === 1 && typeof hdautoDetectMaxPage === 'function') {
+          var mx = hdautoDetectMaxPage(html, t.c.url);
+          if (mx > 0) maxByCat[t.c.url] = mx;
+        }
+        if (maxByCat[t.c.url] && t.p >= maxByCat[t.c.url]) dead[t.c.url] = 1;
+      }
+      if (strongCount() >= 8) stop = true;
+      statusLive();
+      work();
+    });
+  }
+  work(); work(); work();
+  statusLive();
 }
 
-function msRender() {
+function msResRender() {
   var box = document.getElementById('ms-results');
   if (!box) return;
   if (!_msResults.length) {
@@ -5313,8 +5592,13 @@ function msRender() {
   var colors = { hdfun: '#4ade80', mmshd: '#f472b6', '9xflix': '#a78bfa' };
   box.innerHTML = _msResults.map(function(p, i) {
     var c = colors[p.site] || '#888';
-    return '<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid #222;cursor:pointer;">' +
-      '<input type="checkbox" ' + (p.checked ? 'checked' : '') + ' onchange="_msResults[' + i + '].checked=this.checked"/>' +
+    var th = p.thumb || '';
+    if (th && th.indexOf('wsrv.nl') < 0 && th.indexOf('data:') !== 0) th = 'https://wsrv.nl/?url=' + encodeURIComponent(th) + '&w=120&h=180&fit=cover&output=jpg';
+    var thImg = th
+      ? '<img src="' + th.replace(/"/g, '&quot;') + '" alt="" loading="lazy" style="width:56px;height:84px;object-fit:cover;border-radius:6px;background:#111;flex-shrink:0;" onerror="this.style.visibility=\'hidden\'"/>'
+      : '<div style="width:56px;height:84px;border-radius:6px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;">🎬</div>';
+    return '<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid #222;cursor:pointer;' + (p.checked ? 'background:rgba(22,163,74,0.12);' : '') + '">' +
+      '<input type="checkbox" ' + (p.checked ? 'checked' : '') + ' onchange="_msResults[' + i + '].checked=this.checked;msResRender()"/>' + thImg +
       '<div style="flex:1;min-width:0;">' +
       '<div style="font-size:0.88rem;color:#eee;word-break:break-word;">' + (p.title || p.url).replace(/</g, '') + '</div>' +
       '<div style="font-size:0.7rem;margin-top:4px;">' +
@@ -5323,11 +5607,17 @@ function msRender() {
       ' · <a href="' + p.url + '" target="_blank" rel="noopener" style="color:#60a5fa;font-size:0.68rem;">open</a>' +
       '</div></div></label>';
   }).join('');
+  msUpdateSel();
+}
+function msUpdateSel() {
+  var n = _msResults.filter(function(p) { return p.checked; }).length;
+  var b = document.getElementById('ms-import-btn');
+  if (b) { b.textContent = '⚡ Import Selected' + (n ? ' (' + n + ')' : ''); b.disabled = !n; }
 }
 
 function msSelectAll(on) {
   _msResults.forEach(function(p) { p.checked = !!on; });
-  msRender();
+  msResRender();
 }
 
 function msImportSelected() {
@@ -5476,6 +5766,7 @@ function tmdbHdfunAutoFill(title, year) {
 
 // ═══ SECTIONS ═══
 function show(name){
+  if(name!=='live'){try{liveStop();}catch(e){}}
   document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
   document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
   var sec=document.getElementById('sec-'+name);if(sec)sec.classList.add('active');
@@ -5490,6 +5781,7 @@ function show(name){
   if(name==='titleclean'){try{tcScan();}catch(e){}}
   if(name==='catmove'){try{cmScan();}catch(e){} try{var af=document.getElementById('cm-autofix-list'); if(af&&!af.innerHTML){/* idle */} }catch(e2){}}
   if(name==='dashboard'){try{dashRefreshLive();}catch(e){}}
+  if(name==='live'){try{liveStart();}catch(e){console.error(e);}}
 
   if(name==='linkmanager'){lmFilter();}
   if(name==='contacts'){loadContacts();}
@@ -5499,7 +5791,7 @@ function show(name){
   if(name==='playmate'){pmOnShow();}
   if(name==='metascan'){if(typeof msScan==='function')msScan();}
   if(name==='trending'){if(typeof trendRenderAll==='function')trendRenderAll();}
-  if(name==='motd'){if(typeof motdRenderCurrent==='function')motdRenderCurrent();var ms=document.getElementById('motd-srch');if(ms)ms.value='';if(typeof motdRenderList==='function')motdRenderList([]);if(typeof motdRenderSuggest==='function')motdRenderSuggest();}
+  if(name==='motd'){try{motdSyncToggleUI();}catch(eT){}if(typeof motdRenderCurrent==='function')motdRenderCurrent();var ms=document.getElementById('motd-srch');if(ms)ms.value='';if(typeof motdRenderList==='function')motdRenderList([]);if(typeof motdRenderSuggest==='function')motdRenderSuggest();}
   if(name==='requests'){if(typeof loadRequests==='function')loadRequests();}
   if(name==='ratings'){if(typeof loadRatings==='function')loadRatings();}
   if(name==='comments'){if(typeof loadComments==='function')loadComments();}
@@ -8538,6 +8830,11 @@ function saveEdit(){
   if(!m.title){ toast('❌ Title zaroori hai',1); return; }
   // addedAt PRESERVE — edit pe date reset mat karo (sorting + Today/Week stats bigad jate the)
   var key = editKey;
+  // Front pe upar laao: site addedAt se latest-first sort karti hai, isliye edit pe addedAt refresh
+  // (checkbox OFF karo to purani date rehti hai). updatedAt hamesha set hota hai.
+  m.updatedAt = Date.now();
+  var _bumpEl = document.getElementById('e-bump-front');
+  if (!_bumpEl || _bumpEl.checked) m.addedAt = Date.now();
   // Optimistic local update (instant UI)
   try { patchLocalMovie(key, m); } catch(e){}
   db.ref('movies/'+key).update(m).then(function(){
@@ -9323,6 +9620,7 @@ function showPanel(){
   loadAllContent();
   loadWebsiteSettings();
   loadAds();
+  try{subAlertStart();}catch(eSA){}
   renderProxyManagerUI();
   var su=localStorage.getItem(SITE_URL_KEY);
   if(su)document.getElementById('site-url').value=su;
@@ -9350,7 +9648,7 @@ function fpCheckOnLoad(){
 
 
 
-var AI_KEY = TMDB_API;
+var AI_KEY = ''; // stale tha (page load pe TMDB_API khaali hota hai) — ab aiFetchPage runtime pe TMDB_API leta hai
 var aiSelectedSrcs = ['hollywood_popular'];
 var aiFetchedMovies = [];
 var aiSelectedKeys = {};
@@ -9376,6 +9674,18 @@ function aiToggleSrc(el, src){
 
 function aiFetchMovies(){
   if(!aiSelectedSrcs.length){ toast('❌ Please select a source first!', 1); return; }
+  if(!TMDB_API){
+    if(typeof cvLoadPanelSecrets==='function' && !aiFetchMovies._tried){
+      aiFetchMovies._tried = true;
+      cvLoadPanelSecrets(function(){
+        aiFetchMovies._tried = false;
+        if(TMDB_API){ aiFetchMovies(); }
+        else { toast('❌ TMDB key Settings mein save karo', 1); }
+      });
+      return;
+    }
+    toast('❌ TMDB key Settings mein save karo', 1); return;
+  }
   var pages = Math.min(parseInt(document.getElementById('ai-pages').value)||3, 10);
   var btn = document.getElementById('ai-fetch-btn');
   btn.disabled = true; btn.textContent = '⏳ Fetching...';
@@ -9410,6 +9720,7 @@ function aiFetchMovies(){
 }
 
 function aiFetchPage(src, page){
+  var AI_KEY = TMDB_API;
   var url = '';
   if(src === 'hollywood_popular')  url = 'https://api.themoviedb.org/3/movie/popular?api_key='+AI_KEY+'&language=en-US&page='+page;
   else if(src === 'bollywood')     url = 'https://api.themoviedb.org/3/discover/movie?api_key='+AI_KEY+'&with_original_language=hi&sort_by=popularity.desc&page='+page;
@@ -9422,6 +9733,7 @@ function aiFetchPage(src, page){
 
   return fetch(url).then(function(r){ return r.json(); })
     .then(function(data){
+      if (data && data.success === false) { try { console.warn('TMDB error:', data.status_message); } catch(e){} }
       return (data.results||[]).map(function(m){
         // Attach source for category detection
         m._src = src;
@@ -9549,6 +9861,20 @@ function aiImportSelected(){
     // Category detect
     var cat = srcCatMap[m._src] || langCatMap[m.original_language] || (isTV?'webseries':'hollywood');
     if(m._src==='anime_hindi'||m.genre_ids&&m.genre_ids.indexOf(16)>-1){ cat='animation'; genre='animation'; }
+    // purane keys (hollywood/bollywood/tollywood...) → panel ki asli categories
+    if (typeof ffiNormalizePanelCategory === 'function') cat = ffiNormalizePanelCategory(cat) || cat;
+
+    // Duplicate skip (UI ka promise: already existing movies skip) — tmdbId ya title+year
+    var _dup = false;
+    try {
+      var _tl = String(title||'').toLowerCase().trim();
+      (allMovies||[]).forEach(function(am){
+        if (_dup || !am) return;
+        if (m.id && am.tmdbId && String(am.tmdbId) === String(m.id)) { _dup = true; return; }
+        if (_tl && String(am.title||'').toLowerCase().trim() === _tl && (!year || !am.year || String(am.year) === String(year))) _dup = true;
+      });
+    } catch(eD) {}
+    if (_dup) { skip++; setTimeout(function(){ processNext(n+1); }, 50); return; }
 
     var obj = {title:title, year:year, rating:rating, category:cat, genre:genre, description:desc, thumbnail:poster, addedAt:Date.now()};
     // ✅ SEO slug auto-generate
@@ -10569,8 +10895,15 @@ function motdAutoPick(){
   pool.sort(function(a,b){return (b.downloadCount||0)-(a.downloadCount||0);});
   return pool[0];
 }
-var MOTD_MAX = 20;
+var MOTD_MAX = 99999; // koi limit nahi — jitni chaho select karo
 var _motdTab = 'trend';
+function motdSyncToggleUI(){
+  var on = (typeof sliderStates!=='undefined') ? (sliderStates.movieOfTheDay !== false) : true;
+  var w=document.getElementById('motd-sec-wrap'), st=document.getElementById('motd-sec-status'), nt=document.getElementById('motd-sec-note');
+  if(w) w.classList.toggle('on', on);
+  if(st){ st.innerText = on ? 'ON' : 'OFF'; st.style.color = on ? 'var(--green)' : 'var(--grey)'; }
+  if(nt) nt.innerHTML = on ? 'ON — website pe Movie of the Day dikh raha hai' : '<span style="color:#f87171;">OFF — website se hide hai (list safe hai, ON karte hi wapas dikhega)</span>';
+}
 var _motdKeysCache = [];
 
 function motdPoster(m) {
@@ -10611,7 +10944,7 @@ function motdRenderCurrent(){
     _motdKeysCache = keys.slice();
     var isManual = keys.length>0 && d.manualDate===uaToday();
     var head = '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">'
-      + '<div style="font-weight:700;color:#fde68a;">' + (isManual ? '📌 Manual MOTD (' + keys.length + '/' + MOTD_MAX + ')' : '🤖 Automatic (top downloads)') + '</div>'
+      + '<div style="font-weight:700;color:#fde68a;">' + (isManual ? '📌 Manual MOTD (' + keys.length + ' movies)' : '🤖 Automatic (top downloads)') + '</div>'
       + (isManual ? '<button class="btn btn-s" style="padding:5px 10px;font-size:0.72rem;" onclick="motdClear()">🚫 Clear → Auto</button>' : '')
       + '</div>';
     if(isManual){
@@ -10627,7 +10960,7 @@ function motdRenderCurrent(){
         el.innerHTML = head + '<div style="color:#888;padding:12px;">Koi movie nahi — movies load hone do.</div>';
       } else {
         el.innerHTML = head + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;max-width:140px;">' + motdCardHtml(auto, { onList: false }) + '</div>'
-          + '<div style="font-size:0.75rem;color:#888;margin-top:10px;">Neeche se cards select karke manual list banao (max ' + MOTD_MAX + ').</div>';
+          + '<div style="font-size:0.75rem;color:#888;margin-top:10px;">Neeche se cards select karke manual list banao (koi limit nahi).</div>';
       }
     }
     try { motdRenderSuggest(); } catch(e){}
@@ -10708,7 +11041,7 @@ function motdSet(key){
     updates['motd/setAt']=Date.now();
     updates['motd/rotateSec']=10;
     return db.ref().update(updates).then(function(){
-      toast('✅ MOTD ('+keys.length+'/'+MOTD_MAX+'): '+(m.title||'').substring(0,40));
+      toast('✅ MOTD ('+keys.length+' movies): '+(m.title||'').substring(0,40));
       var sr=document.getElementById('motd-srch'); if(sr) sr.value='';
       motdRenderList([]);
       motdRenderCurrent();
@@ -10735,7 +11068,7 @@ function motdFillTop(n){
     updates['motd/setAt']=Date.now();
     updates['motd/rotateSec']=10;
     return db.ref().update(updates).then(function(){
-      toast('⚡ MOTD list: ' + keys.length + '/' + MOTD_MAX);
+      toast('⚡ MOTD list: ' + keys.length + ' movies');
       motdRenderCurrent();
     });
   }).catch(function(e){toast('❌ '+e.message,1);});
@@ -10994,7 +11327,7 @@ function lsToggle(i, on) {
   var card = document.querySelector('.ls-card[data-i="' + i + '"]');
   if (card) card.style.borderColor = on ? '#e50914' : '#2a2a2a';
 }
-function lsParseHdfun(html, want) {
+function lsParseHdfun(html, want, all) {
   if (!html || html.length < 200) return [];
   var results = [], seen = {};
   want = String(want || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -11039,7 +11372,7 @@ function lsParseHdfun(html, want) {
     }
     if (!lab) lab = titleFromUrl(href);
     var sc = scoreTitle(lab);
-    if (sc < 30) return;
+    if (sc < 30 && !all) return;
     seen[href] = 1;
     if (thumb && thumb.indexOf('//') === 0) thumb = 'https:' + thumb;
     if (thumb && thumb.charAt(0) === '/') thumb = 'https://hdfun.in' + thumb;
@@ -11082,7 +11415,7 @@ function lsParseHdfun(html, want) {
   });
 
   results.sort(function(a, b) { return (b.score || 0) - (a.score || 0); });
-  return results.slice(0, 30);
+  return all ? results : results.slice(0, 30);
 }
 
 function lsFetch(url, cb) {
@@ -11091,70 +11424,220 @@ function lsFetch(url, cb) {
   else cb('');
 }
 
+// ── Live Search v2: search endpoint + category-page scan (progressive) + local index cache ──
+var _lsToken = 0;
+var _lsIndex = null;
+var LS_IDX_KEY = 'ls_hdfun_idx_v1';
+function lsIdxLoad() {
+  if (_lsIndex) return _lsIndex;
+  _lsIndex = {};
+  try {
+    var raw = localStorage.getItem(LS_IDX_KEY);
+    if (raw) JSON.parse(raw).forEach(function(r) { if (r && r.url) _lsIndex[r.url] = r; });
+  } catch (e) {}
+  return _lsIndex;
+}
+function lsIdxSave() {
+  try {
+    var ix = lsIdxLoad();
+    var arr = Object.keys(ix).map(function(k) { return { url: ix[k].url, title: ix[k].title, thumb: ix[k].thumb || '' }; });
+    if (arr.length > 6000) arr = arr.slice(arr.length - 6000);
+    localStorage.setItem(LS_IDX_KEY, JSON.stringify(arr));
+  } catch (e) {}
+}
+function lsIdxAdd(list) {
+  var ix = lsIdxLoad();
+  list.forEach(function(r) {
+    if (!r || !r.url) return;
+    if (!ix[r.url]) ix[r.url] = { url: r.url, title: r.title, thumb: r.thumb || '' };
+    else if (r.thumb && !ix[r.url].thumb) ix[r.url].thumb = r.thumb;
+  });
+}
+function lsNorm(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function lsLev1(a, b) { // edit distance <= 1
+  if (a === b) return true;
+  var la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > 1) return false;
+  var i = 0, j = 0, d = 0;
+  while (i < la && j < lb) {
+    if (a.charAt(i) === b.charAt(j)) { i++; j++; continue; }
+    if (++d > 1) return false;
+    if (la > lb) i++; else if (lb > la) j++; else { i++; j++; }
+  }
+  if (i < la || j < lb) d++;
+  return d <= 1;
+}
+function lsScore(want, lab) {
+  want = lsNorm(want); lab = lsNorm(lab);
+  if (!want || !lab) return 0;
+  if (lab === want) return 100;
+  if (lab.indexOf(want) >= 0) return 90;
+  if (lab.replace(/\s/g, '').indexOf(want.replace(/\s/g, '')) >= 0) return 88; // spiderman = spider man
+  var ww = want.split(' ').filter(function(w) { return w.length > 1; });
+  var _sw = { my:1, the:1, an:1, of:1, and:1, in:1, to:1, is:1, on:1, at:1, for:1, me:1, we:1, you:1, it:1, de:1, la:1 };
+  var ww2 = ww.filter(function(w) { return !_sw[w]; });
+  var _dropped = ww2.length && ww2.length < ww.length;
+  if (ww2.length) ww = ww2;
+  if (!ww.length) return 0;
+  var lw = lab.split(' ');
+  var hits = 0;
+  ww.forEach(function(w) {
+    if (lab.indexOf(w) >= 0) { hits += 1; return; }
+    if (w.length >= 4) { // chhoti spelling galti
+      for (var i = 0; i < lw.length; i++) {
+        if (lw[i].length >= 4 && lsLev1(w, lw[i])) { hits += 0.8; return; }
+      }
+    }
+  });
+  if (!hits) return 0;
+  var sc = Math.round((hits / ww.length) * 90);
+  if (ww.length >= 2 && hits <= 1) sc = Math.min(sc, 45);
+  if (_dropped) sc = Math.min(sc, 65); // "my" jaise common word hata ke match hua — poore phrase wale upar rahein
+  return sc;
+}
+
 function lsSearch() {
   var inp = document.getElementById('ls-q');
   var q = (inp && inp.value) ? inp.value.trim() : '';
   if (!q || q.length < 2) { toast('Movie name likho', 1); return; }
-  if (_lsBusy) { toast('Search chal raha hai…', 1); return; }
+  var tok = ++_lsToken; // naya search purane ko cancel kar deta hai
   _lsBusy = true;
   var btn = document.getElementById('ls-btn');
-  if (btn) { btn.disabled = true; btn.textContent = '…'; }
-  lsSt('🔍 HDFun: "' + q + '" search…');
+  if (btn) { btn.disabled = false; btn.textContent = '🔍 Search'; }
   _lsResults = [];
   lsRender();
+  lsSt('🔍 "' + q + '" search…');
 
-  var queries = [];
-  function addQ(x) {
-    x = String(x || '').replace(/\s+/g, ' ').trim();
-    if (x.length >= 2 && queries.indexOf(x) < 0) queries.push(x);
-  }
-  addQ(q);
-  var q2 = q.replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b(1080p|720p|480p|hindi|dubbed|full\s*movie)\b/gi, ' ').replace(/\s+/g, ' ').trim();
-  addQ(q2);
-  queries = queries.slice(0, 2);
+  var q2 = q.replace(/\b(19|20)\d{2}\b/g, ' ').replace(/\b(1080p|720p|480p|hindi|dubbed|full\s*movie|movie|download)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+  var want = q2.length >= 2 ? q2 : q;
 
-  var left = queries.length;
-  var merged = [];
-  var seen = {};
-  function finish() {
-    _lsBusy = false;
-    if (btn) { btn.disabled = false; btn.textContent = '🔍 Search'; }
-    merged.sort(function(a, b) { return (b.score || 0) - (a.score || 0); });
-    var qw = q.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(' ').filter(function(w){ return w.length > 2; });
-    if (qw.length) {
-      merged = merged.filter(function(r) {
-        var t = String(r.title || '').toLowerCase();
-        for (var i = 0; i < qw.length; i++) {
-          if (t.indexOf(qw[i]) >= 0) return true;
-        }
-        return (r.score || 0) >= 70;
-      });
+  var found = {};
+  var lastPaint = 0, paintTimer = null;
+  function paint(force) {
+    var now = Date.now();
+    if (!force && now - lastPaint < 500) {
+      if (!paintTimer) paintTimer = setTimeout(function() { paintTimer = null; if (tok === _lsToken) paint(true); }, 520);
+      return;
     }
-    _lsResults = merged.slice(0, 24);
+    lastPaint = now;
+    _lsResults.sort(function(a, b) { return (b.score || 0) - (a.score || 0); });
+    if (_lsResults.length && _lsResults[0].score >= 70) _lsResults = _lsResults.filter(function(r) { return r.checked || r.score >= 50; });
+    if (_lsResults.length > 30) _lsResults.length = 30;
     lsRender();
-    if (!_lsResults.length) lsSt('❌ "' + q + '" se related movie nahi mili — spelling check karo', false);
-    else lsSt('✅ ' + _lsResults.length + ' related movies — select karke Import', true);
   }
-  queries.forEach(function(qq) {
-    lsFetch('https://hdfun.in/?s=' + encodeURIComponent(qq), function(doc) {
-      var part = lsParseHdfun(doc || '', q);
-      part.forEach(function(r) {
-        if (seen[r.url]) {
-          var ex = null;
-          for (var i = 0; i < merged.length; i++) { if (merged[i].url === r.url) { ex = merged[i]; break; } }
-          if (ex) {
-            if ((r.score || 0) > (ex.score || 0)) ex.score = r.score;
-            if (r.thumb && !ex.thumb) ex.thumb = r.thumb;
-          }
-          return;
-        }
-        seen[r.url] = 1;
-        merged.push(r);
-      });
-      left--;
-      if (left <= 0) finish();
+  function addMatches(list) {
+    var changed = false;
+    list.forEach(function(r) {
+      if (!r || !r.url) return;
+      var sc = Math.max(lsScore(want, r.title), lsScore(q, r.title));
+      var ex = found[r.url];
+      if (ex) { if (r.thumb && !ex.thumb) { ex.thumb = r.thumb; changed = true; } return; }
+      if (sc < 30) return;
+      var item = { url: r.url, title: r.title, thumb: r.thumb || '', score: sc, checked: false };
+      found[r.url] = item;
+      _lsResults.push(item);
+      changed = true;
+    });
+    if (changed) paint(false);
+  }
+
+  // Phase 0 — pehle se jama index se FORAN results
+  var ix = lsIdxLoad();
+  addMatches(Object.keys(ix).map(function(k) { return ix[k]; }));
+  paint(true);
+
+  // Phase A — site search endpoints (parallel; jo chal jaye)
+  var enc = encodeURIComponent(want);
+  var searchUrls = [
+    'https://hdfun.in/?s=' + enc,
+    'https://hdfun.in/search?q=' + enc,
+    'https://hdfun.in/search/' + enc + '.html'
+  ];
+  var pendingA = searchUrls.length;
+  var okFetch = 0, scanned = 0;
+
+  // Phase B — category listing pages scan (newest first, page-by-page across all categories)
+  var cats = [];
+  var seenCat = {};
+  (typeof HDAUTO_SCAN_URLS !== 'undefined' ? HDAUTO_SCAN_URLS : []).forEach(function(c) {
+    if (c && c.url && !seenCat[c.url]) { seenCat[c.url] = 1; cats.push(c); }
+  });
+  var MAXP = 8;
+  var queue = [];
+  for (var pg = 1; pg <= MAXP; pg++) cats.forEach(function(c) { queue.push({ c: c, p: pg }); });
+  var totalTasks = queue.length;
+  var dead = {}, maxByCat = {};
+  var activeW = 0, stop = false, finished = false;
+
+  function strongCount() {
+    return _lsResults.filter(function(r) { return (r.score || 0) >= 70; }).length;
+  }
+  function statusLive() {
+    var n = _lsResults.length;
+    lsSt('🔎 "' + q + '" — ' + n + ' mili · scan ' + scanned + '/' + totalTasks + ' pages…', n > 0 ? true : undefined);
+  }
+  function finalize() {
+    if (finished || tok !== _lsToken) return;
+    finished = true;
+    _lsBusy = false;
+    lsIdxSave();
+    paint(true);
+    if (_lsResults.length) lsSt('✅ ' + _lsResults.length + ' related movies — select karke Import', true);
+    else if (!okFetch) lsSt('❌ HDFun fetch nahi hua (proxy/worker down?) — thodi der baad dobara try karo', false);
+    else lsSt('❌ "' + q + '" HDFun ke latest pages mein nahi mili — spelling check karo ya URL se import karo', false);
+  }
+  function maybeFinish() {
+    if (tok !== _lsToken) return;
+    if (pendingA <= 0 && activeW === 0 && (stop || !queue.length)) finalize();
+  }
+
+  searchUrls.forEach(function(u) {
+    lsFetch(u, function(doc) {
+      pendingA--;
+      if (tok !== _lsToken) return;
+      if (doc) {
+        okFetch++;
+        var all = lsParseHdfun(doc, '', true);
+        lsIdxAdd(all);
+        addMatches(all);
+      }
+      statusLive();
+      maybeFinish();
     });
   });
+
+  function work() {
+    if (tok !== _lsToken) return;
+    while (queue.length && dead[queue[0].c.url]) queue.shift();
+    if (stop || !queue.length) { maybeFinish(); return; }
+    var t = queue.shift();
+    activeW++;
+    lsFetch(hdautoPageUrl(t.c.url, t.p), function(html) {
+      activeW--;
+      if (tok !== _lsToken) return;
+      scanned++;
+      if (!html) {
+        dead[t.c.url] = 1;
+      } else {
+        okFetch++;
+        var all = lsParseHdfun(html, '', true);
+        if (!all.length) dead[t.c.url] = 1;
+        else { lsIdxAdd(all); addMatches(all); }
+        if (t.p === 1 && typeof hdautoDetectMaxPage === 'function') {
+          var mx = hdautoDetectMaxPage(html, t.c.url);
+          if (mx > 0) maxByCat[t.c.url] = mx;
+        }
+        if (maxByCat[t.c.url] && t.p >= maxByCat[t.c.url]) dead[t.c.url] = 1;
+      }
+      if (strongCount() >= 8) stop = true;
+      statusLive();
+      work();
+    });
+  }
+  work(); work(); work();
+  statusLive();
 }
 
 function lsImportSelected() {
@@ -13606,9 +14089,9 @@ function hdautoFullCategoryImport() {
   if (bulkBtn) { bulkBtn.disabled = true; bulkBtn.textContent = '⏳ Scanning pages...'; }
   if (stopBtn) stopBtn.style.display = '';
   // Skip ON → DB URLs known maano (sirf nayi). Skip OFF → known mat bharo, saari old posts bhi aayein.
+  window._hdautoScanTitles = {}; // har run fresh — purani run ke titles se silent skip na ho
   if (skipKnown) {
     try { hdautoSeedKnownFromDb(); } catch (e) {}
-    window._hdautoScanTitles = {};
   } else {
     try { _hdautoKnown = new Set(); } catch (e2) {}
     hdautoLog('📦 Mode: ALL posts (old + new) — skip known OFF', 'ok');
@@ -16028,6 +16511,13 @@ function ffiStartImport() {
             }
             if (p && p.fromUrl && /\/category\/7\/|south-indian/i.test(String(p.fromUrl))) {
               obj.category = 'south_hindi';
+            }
+            // FINAL STRICT LOCK (HDFun Auto): HDFun category = panel category, title/language se koi override nahi
+            if (p && p.listCat) {
+              var _fl = String(p.listCat).toLowerCase().trim();
+              if (typeof ffiNormalizePanelCategory === 'function') _fl = ffiNormalizePanelCategory(_fl) || _fl;
+              if (_fl === 'adult') _fl = /vivamax|tagalog|pinoy|philippines/i.test((obj.title||'')+' '+(p.url||'')) ? 'philippines' : 'hot_short_hindi';
+              if (_fl) obj.category = _fl;
             }
             obj._autoSaved = true;
             if (!obj.title || !String(obj.title).trim()) {
@@ -22258,6 +22748,207 @@ function emSendWelcomeManual() {
 try { document.addEventListener('DOMContentLoaded', function(){ setTimeout(emLoadSettings, 1200); }); } catch(e){}
 
 
+
+/* ═════════ PAYMENT DASHBOARD ═════════ */
+function subMoney(n){ return 'Rs ' + (Number(n)||0).toLocaleString('en-US'); }
+window._subDashRows = {};
+function subDashLoad(){
+  if(!window.db) return;
+  var box=document.getElementById('sub-dash'); if(!box) return;
+  box.innerHTML='<div style="color:#666;padding:8px;">Loading…</div>';
+  Promise.all([
+    db.ref('subRequests').once('value'),
+    db.ref('subscribers').once('value'),
+    db.ref('settings/subscription/plans').once('value')
+  ]).then(function(res){
+    var reqs=[], subs=[], plans=res[2].val()||{};
+    res[0].forEach(function(c){ var v=c.val()||{}; v._id=c.key; reqs.push(v); });
+    res[1].forEach(function(c){ var v=c.val()||{}; v.uid=v.uid||c.key; subs.push(v); });
+    var now=Date.now(), d=new Date();
+    var t0=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+    var wk=now-7*86400000, mo=new Date(d.getFullYear(),d.getMonth(),1).getTime();
+    var sum={today:0,week:0,month:0,total:0}, cnt={today:0,month:0,total:0}, byPlan={}, byMethod={}, pending=0;
+    reqs.forEach(function(r){
+      var st=r.status||'pending';
+      if(st==='pending'){ pending++; return; }
+      if(st!=='approved') return;
+      var t=Number(r.approvedAt||r.createdAt)||0;
+      var amt=(r.amount!==undefined && r.amount!==null)?Number(r.amount):Number((plans[r.plan]||{}).price);
+      if(isNaN(amt)) amt=0;
+      sum.total+=amt; cnt.total++;
+      if(t>=wk) sum.week+=amt;
+      if(t>=t0){ sum.today+=amt; cnt.today++; }
+      if(t>=mo){ sum.month+=amt; cnt.month++;
+        var pl=String(r.plan||'?'); byPlan[pl]=(byPlan[pl]||0)+1;
+        var me=String(r.payMethod||'?'); byMethod[me]=(byMethod[me]||0)+1; }
+    });
+    var active=[], soon=[], expired=[];
+    subs.forEach(function(u){
+      if(u.status==='revoked') return;
+      var exp=Number(u.expiresAt)||0; if(!exp) return;
+      if(exp>now){ active.push(u); if(exp-now<=7*86400000) soon.push(u); }
+      else if(now-exp<=7*86400000) expired.push(u);
+    });
+    soon.sort(function(a,b){return a.expiresAt-b.expiresAt;});
+    expired.sort(function(a,b){return b.expiresAt-a.expiresAt;});
+    var soon3=soon.filter(function(u){return u.expiresAt-now<=3*86400000;}).length;
+
+    function tile(label,val,sub,color){
+      return '<div style="flex:1;min-width:130px;background:#0c0c0c;border:1px solid #222;border-radius:12px;padding:12px;">'
+        +'<div style="font-size:0.7rem;color:#888;">'+label+'</div>'
+        +'<div style="font-size:1.15rem;font-weight:900;color:'+(color||'#fff')+';margin-top:2px;">'+val+'</div>'
+        +(sub?'<div style="font-size:0.68rem;color:#777;margin-top:2px;">'+sub+'</div>':'')+'</div>';
+    }
+    function bd(o){ var k=Object.keys(o); return k.length? k.map(function(x){return escHtml(x)+': <b>'+o[x]+'</b>';}).join(' · ') : '—'; }
+    var h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'
+      +tile('Aaj ki kamai',subMoney(sum.today),cnt.today+' payments','#4ade80')
+      +tile('Pichle 7 din',subMoney(sum.week),'','#4ade80')
+      +tile('Is mahine',subMoney(sum.month),cnt.month+' payments','#4ade80')
+      +tile('Total',subMoney(sum.total),cnt.total+' approved','#fbbf24')+'</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">'
+      +tile('⏳ Pending requests',pending,'',pending?'#fbbf24':'#fff')
+      +tile('✅ Active subscribers',active.length,'','#fff')
+      +tile('⏰ 3 din me expire',soon3,'',soon3?'#f87171':'#fff')
+      +tile('⚠️ Expire (7 din)',expired.length,'',expired.length?'#fb923c':'#fff')+'</div>'
+      +'<div style="font-size:0.74rem;color:#9ca3af;line-height:1.7;margin-bottom:10px;">Is mahine — Plan: '+bd(byPlan)+'<br>Payment method: '+bd(byMethod)
+      +'<br><span style="color:#666;">Note: kamai sirf approved requests se hai (manual activate me paisa count nahi hota).</span></div>';
+
+    window._subDashRows={};
+    function row(u,kind){
+      var left=Math.ceil((u.expiresAt-now)/86400000);
+      window._subDashRows[u.uid]=u;
+      var badge = kind==='exp' ? '<span style="background:#7c2d12;color:#fdba74;padding:2px 8px;border-radius:6px;font-weight:800;">Expire ho gaya ('+Math.abs(Math.floor((u.expiresAt-now)/86400000))+' din pehle)</span>'
+        : '<span style="background:'+(left<=3?'#7f1d1d':'#78350f')+';color:'+(left<=3?'#fca5a5':'#fde68a')+';padding:2px 8px;border-radius:6px;font-weight:800;">'+left+' din baaki</span>';
+      var uid=String(u.uid).replace(/[^A-Za-z0-9_-]/g,'');
+      return '<div style="padding:10px 0;border-bottom:1px solid #1a1a1a;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;">'
+        +'<div style="min-width:0;flex:1;"><b>'+escHtml(u.email||u.uid)+'</b> '+badge
+        +'<div style="color:#888;font-size:0.72rem;margin-top:2px;">'+escHtml(u.planLabel||u.plan||'')+' · '+new Date(u.expiresAt).toLocaleDateString()+'</div></div>'
+        +(u.email?'<button type="button" class="btn btn-s" style="padding:6px 10px;font-size:0.75rem;" data-uid="'+uid+'" onclick="subRemindMail(this.getAttribute(\'data-uid\'))">📧 Reminder</button>'
+        +'<button type="button" class="btn btn-s" style="padding:6px 10px;font-size:0.75rem;" data-uid="'+uid+'" onclick="subRemindCopy(this.getAttribute(\'data-uid\'))">📋 Msg copy</button>':'')
+        +'</div>';
+    }
+    h+='<div style="font-weight:800;margin:6px 0;">⏰ Jaldi expire hone wale (7 din)</div>'
+      +(soon.length? soon.map(function(u){return row(u,'soon');}).join('') : '<div style="color:#666;padding:6px 0;">Koi nahi</div>')
+      +'<div style="font-weight:800;margin:12px 0 6px;">⚠️ Abhi expire hue (7 din) — renew yaad dilao</div>'
+      +(expired.length? expired.map(function(u){return row(u,'exp');}).join('') : '<div style="color:#666;padding:6px 0;">Koi nahi</div>');
+    box.innerHTML=h;
+  }).catch(function(e){ box.innerHTML='<div style="color:#f87171;">❌ '+escHtml(e.message||e)+'</div>'; });
+}
+function subRemindText(u){
+  var left=Math.ceil((u.expiresAt-Date.now())/86400000);
+  var when = left>0 ? (left+' din me expire ho raha hai') : 'expire ho chuka hai';
+  return 'Assalam o Alaikum!\n\nAapka CineNova '+(u.planLabel||u.plan||'')+' plan '+when+' ('+new Date(u.expiresAt).toLocaleDateString()+').\nRenew karne ke liye website par login karke plan select karein.\n\nShukriya!';
+}
+function subRemindMail(uid){
+  var u=(window._subDashRows||{})[uid]; if(!u||!u.email) return;
+  window.location.href='mailto:'+encodeURIComponent(u.email)+'?subject='+encodeURIComponent('CineNova plan reminder')+'&body='+encodeURIComponent(subRemindText(u));
+}
+function subRemindCopy(uid){
+  var u=(window._subDashRows||{})[uid]; if(!u) return;
+  var t=subRemindText(u);
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){toast('📋 Message copy ho gaya — WhatsApp/Email me paste karo');});
+  else { var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');toast('📋 Copy ho gaya');}catch(e){} ta.remove(); }
+}
+
+/* ═════════ NEW PAYMENT ALERTS (panel khula ho tab) ═════════ */
+var _subAl={ref:null,last:0,seen:{},sound:true,notif:true,token:'',chat:''};
+function subAlertLoadCfg(){
+  try{ var pr=JSON.parse(localStorage.getItem('sub_al_prefs')||'{}');
+    if(pr.sound!==undefined)_subAl.sound=pr.sound; if(pr.notif!==undefined)_subAl.notif=pr.notif; }catch(e){}
+  var a=document.getElementById('sub-al-sound'), b=document.getElementById('sub-al-notif');
+  if(a)a.checked=_subAl.sound; if(b)b.checked=_subAl.notif;
+  db.ref('adminSecrets').once('value').then(function(s){
+    var v=s.val()||{}; _subAl.token=v.telegramToken||''; _subAl.chat=v.telegramChatId||'';
+    var t=document.getElementById('sub-tg-token'), c=document.getElementById('sub-tg-chat');
+    if(t&&_subAl.token)t.value=_subAl.token; if(c&&_subAl.chat)c.value=_subAl.chat;
+  }).catch(function(){});
+}
+function subAlertSaveCfg(){
+  var t=(document.getElementById('sub-tg-token')||{}).value||'', c=(document.getElementById('sub-tg-chat')||{}).value||'';
+  _subAl.sound=!!(document.getElementById('sub-al-sound')||{}).checked; _subAl.notif=!!(document.getElementById('sub-al-notif')||{}).checked;
+  try{localStorage.setItem('sub_al_prefs',JSON.stringify({sound:_subAl.sound,notif:_subAl.notif}));}catch(e){}
+  _subAl.token=t.trim(); _subAl.chat=c.trim();
+  db.ref('adminSecrets').update({telegramToken:_subAl.token,telegramChatId:_subAl.chat})
+    .then(function(){toast('✅ Alert settings save');}).catch(function(e){toast('Error: '+e.message,1);});
+}
+function subAlertAskNotif(){
+  if(!('Notification' in window)){toast('Is browser me notification support nahi',1);return;}
+  Notification.requestPermission().then(function(p){toast(p==='granted'?'✅ Notification allow ho gayi':'Notification allow nahi hui',p!=='granted');});
+}
+function subTgSend(text){
+  if(!_subAl.token||!_subAl.chat) return Promise.resolve({ok:false,description:'Token/Chat ID set nahi'});
+  return fetch('https://api.telegram.org/bot'+encodeURIComponent(_subAl.token)+'/sendMessage',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({chat_id:_subAl.chat,text:text,disable_web_page_preview:true})
+  }).then(function(r){return r.json();}).catch(function(e){return {ok:false,description:String(e&&e.message||e)};});
+}
+function subAlertTest(){
+  subAlertSaveCfg();
+  setTimeout(function(){
+    subTgSend('✅ CineNova panel: test message — Telegram alerts theek chal rahe hain.').then(function(j){
+      toast(j&&j.ok?'📨 Test message bhej diya — Telegram check karo':'Telegram error: '+(j&&j.description||'?'),!(j&&j.ok));
+    });
+  },600);
+}
+function subBeep(){
+  try{
+    var C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+    var ctx=new C(), o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sine'; o.frequency.value=880; g.gain.value=0.15; o.connect(g); g.connect(ctx.destination);
+    o.start(); setTimeout(function(){o.frequency.value=1175;},160); setTimeout(function(){o.stop();ctx.close();},340);
+  }catch(e){}
+}
+function subAlertFire(id,r){
+  var email=r.email||r.uid||'?', plan=r.plan||'?', meth=r.payMethod||'?', tid=r.txnId||'—';
+  var line='💳 Naya payment request\nUser: '+email+'\nPlan: '+plan+'\nMethod: '+meth+'\nTID: '+tid+'\n\nPanel: '+location.origin+location.pathname;
+  // popup card with 1-click approve
+  var stack=document.getElementById('sub-alert-stack');
+  if(!stack){ stack=document.createElement('div'); stack.id='sub-alert-stack';
+    stack.style.cssText='position:fixed;right:12px;bottom:12px;z-index:99999;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 24px));';
+    document.body.appendChild(stack); }
+  var card=document.createElement('div');
+  card.style.cssText='background:#171717;border:1px solid #a78bfa;border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:0.82rem;color:#eee;';
+  card.innerHTML='<div style="font-weight:800;color:#c4b5fd;margin-bottom:4px;">💳 Naya payment request</div>'
+    +'<div style="word-break:break-all;">'+escHtml(email)+'</div>'
+    +'<div style="color:#9ca3af;margin:2px 0 8px;">'+escHtml(plan)+' · '+escHtml(meth)+' · TID '+escHtml(tid)+'</div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;"></div>';
+  var btns=card.lastChild;
+  function mk(txt,bg,fn){ var b=document.createElement('button'); b.type='button'; b.textContent=txt;
+    b.style.cssText='background:'+bg+';color:#fff;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;font-size:0.78rem;'; b.onclick=fn; btns.appendChild(b); }
+  mk('✅ Approve','#16a34a',function(){ subApproveReq(id,r.uid,r.plan,r.email); card.remove(); });
+  mk('👁 Dekho','#4b5563',function(){ var n=document.getElementById('nav-subs'); if(n) n.click(); card.remove(); });
+  mk('✕','#7f1d1d',function(){ card.remove(); });
+  stack.appendChild(card);
+  if(_subAl.sound) subBeep();
+  try{ if(_subAl.notif && 'Notification' in window && Notification.permission==='granted') new Notification('💳 Naya payment request',{body:email+' — '+plan+' ('+meth+')'}); }catch(e){}
+  try{ toast('💳 Naya payment request: '+email); }catch(e){}
+  // Telegram — ek hi baar (multi-device duplicate se bachne ke liye tgSent flag)
+  if(_subAl.token && _subAl.chat){
+    db.ref('subRequests/'+id+'/tgSent').transaction(function(c){ return c ? undefined : Date.now(); }, function(err,committed){
+      if(!err && committed) subTgSend(line).then(function(j){ if(!(j&&j.ok)) toast('Telegram error: '+(j&&j.description||'?'),1); });
+    });
+  }
+  try{ subDashLoad(); }catch(e){}
+}
+function subAlertStart(){
+  if(!window.db || _subAl.ref) return;
+  var K='sub_alert_last_ts', st=parseInt(localStorage.getItem(K)||'0',10);
+  _subAl.last = st || Date.now();
+  if(!st){ try{localStorage.setItem(K,String(_subAl.last));}catch(e){} }
+  subAlertLoadCfg();
+  _subAl.ref=db.ref('subRequests').orderByKey().limitToLast(30);
+  _subAl.ref.on('child_added',function(snap){
+    var r=snap.val()||{};
+    if((r.status||'pending')!=='pending') return;
+    var ts=Number(r.createdAt)||0;
+    if(ts<=_subAl.last || _subAl.seen[snap.key]) return;
+    _subAl.seen[snap.key]=1;
+    _subAl.last=Math.max(_subAl.last,ts);
+    try{localStorage.setItem(K,String(_subAl.last));}catch(e){}
+    subAlertFire(snap.key,r);
+  },function(){});
+}
+
 function subActivateUid(uid, planKey, email, requestId) {
   if (!db || !uid) return Promise.reject(new Error('uid missing'));
   return db.ref('settings/subscription/plans/' + planKey).once('value').then(function(ps) {
@@ -22297,6 +22988,7 @@ function subActivateUid(uid, planKey, email, requestId) {
     if (requestId) {
       updates['subRequests/' + requestId + '/status'] = 'approved';
       updates['subRequests/' + requestId + '/approvedAt'] = now;
+      updates['subRequests/' + requestId + '/amount'] = Number(plan.price) || 0;
     }
     return db.ref().update(updates).then(function(){ return sub; });
   });
@@ -22419,6 +23111,9 @@ function subLoadRequests() {
   var filter = ((document.getElementById('sub-req-filter')||{}).value)||'pending';
   db.ref('subRequests').limitToLast(100).once('value').then(function(snap) {
     var rows = [];
+    var _tidN = {};
+    function _tidNorm(t){ return String(t||'').replace(/[\s\-]/g,'').toLowerCase(); }
+    snap.forEach(function(ch) { var t=_tidNorm((ch.val()||{}).txnId); if(t) _tidN[t]=(_tidN[t]||0)+1; });
     snap.forEach(function(ch) {
       var r = ch.val() || {};
       r._key = ch.key;
@@ -22441,7 +23136,8 @@ function subLoadRequests() {
         + '<div style="margin-top:4px;color:#a3a3a3;">Plan: <b>' + escHtml(r.plan||'') + '</b></div>'
         + (r.payMethod ? '<div style="margin-top:2px;">Method: <b>' + escHtml(r.payMethod) + '</b></div>' : '')
         + (r.txnId ? '<div style="margin-top:2px;">TID: <code style="background:#222;padding:2px 6px;border-radius:4px;">' + escHtml(r.txnId) + '</code> '
-          + (r.txnValid === false ? '<span style="color:#f87171;font-weight:800;">❌ Invalid</span>' : (r.txnValid ? '<span style="color:#4ade80;">✓ Format OK</span>' : '')) + '</div>' : '')
+          + (r.txnValid === false ? '<span style="color:#f87171;font-weight:800;">❌ Invalid</span>' : (r.txnValid ? '<span style="color:#4ade80;">✓ Format OK</span>' : ''))
+          + (_tidN[_tidNorm(r.txnId)] > 1 ? ' <span style="color:#fff;background:#dc2626;padding:1px 7px;border-radius:6px;font-weight:800;font-size:0.7rem;">⚠️ DUPLICATE TID (' + _tidN[_tidNorm(r.txnId)] + 'x)</span>' : '') + '</div>' : '')
         + (r.note ? '<div style="margin-top:2px;color:#888;">Note: ' + escHtml(r.note) + '</div>' : '')
         + (r.createdAt ? '<div style="font-size:0.7rem;color:#555;">' + new Date(r.createdAt).toLocaleString() + '</div>' : '')
         + (st === 'pending' ? '<div style="margin-top:8px;display:flex;gap:6px;">'
@@ -22457,6 +23153,7 @@ function subApproveReq(reqId, uid, plan, email) {
   subActivateUid(uid, plan || 'monthly', email, reqId).then(function(sub) {
     toast('✅ Approved & activated');
     subLoadRequests();
+    try{subDashLoad();}catch(eD){}
     if (typeof subLoadActiveUsers === 'function') subLoadActiveUsers();
     var mailTo = email || (sub && sub.email) || '';
     if (mailTo && typeof emSendSubscriptionMail === 'function') {
@@ -22988,5 +23685,264 @@ function cvFillSecretsForm(s) {
 })();
 </script>
 
+<script>
+/* ═══ 📡 LIVE ACTIVITY (online / watch / download) ═══ */
+var _liveOnline = {}, _liveDl = {}, _liveEvents = {}, _liveDc = {};
+var _liveRef = null, _liveTick = null, _liveStatTimer = null, _liveShowAll = { dl:false, w:false };
+function liveEsc(s){ return (typeof htmlEsc==='function') ? htmlEsc(s==null?'':s) : String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function liveAgo(ts){
+  if(!ts) return '—';
+  var s=Math.max(0,Math.round((Date.now()-ts)/1000));
+  if(s<60) return s+' sec pehle';
+  if(s<3600) return Math.round(s/60)+' min pehle';
+  if(s<86400) return Math.round(s/3600)+' ghante pehle';
+  return Math.round(s/86400)+' din pehle';
+}
+function liveMovieTitle(key, fallback){
+  if(fallback) return fallback;
+  try{ var m=(allMovies||[]).find(function(x){return x&&x.key===key;}); if(m&&m.title) return m.title; }catch(e){}
+  return key;
+}
+var _liveMsg='';
+function liveShowStatus(){
+  var st=document.getElementById('lv-status'); if(!st) return;
+  var ks=Object.keys(_liveOnline||{}), nv=ks.filter(function(k){return _liveOnline[k]&&_liveOnline[k].v;}).length;
+  st.textContent=_liveMsg+' · online entries: '+ks.length+' (naya main.js: '+nv+')';
+}
+function liveStart(){
+  if(!window.db) return;
+  liveStop();
+  _liveRef = db.ref('analytics/online');
+  _liveRef.on('value', function(s){ _liveOnline = s.val() || {}; liveRenderOnline(); liveShowStatus(); },
+    function(e){ _liveMsg='❌ Online read error (Firebase Rules: analytics/online read allow karein): '+(e&&e.message||e); liveShowStatus(); });
+  try{
+    _liveFeedRef = db.ref('analytics/activity').orderByKey().limitToLast(120);
+    _liveFeedRef.on('value', function(s){ _liveFeed = s.val() || {}; liveRenderFeed(); },
+      function(e){ var f=document.getElementById('lv-feed'); if(f) f.innerHTML='<div style="color:#f87171;">❌ Feed read error: '+liveEsc(e&&e.message||e)+'</div>'; });
+  }catch(eF){}
+  _liveTick = setInterval(liveRenderOnline, 10000);
+  _liveStatTimer = setInterval(function(){ liveLoadStats(false); }, 60000);
+  liveLoadStats(false);
+  liveCleanup(false);
+}
+var _liveFeedRef=null, _liveFeed={};
+function liveRenderFeed(){
+  var box=document.getElementById('lv-feed'); if(!box) return;
+  var ks=Object.keys(_liveFeed||{}).reverse();
+  if(!ks.length){ box.innerHTML='<div style="color:#666;">Abhi koi activity nahi (naya main.js tracker live hone ke baad yahan aayegi).</div>'; return; }
+  var L={page:'🏠',cat:'📂',search:'🔍',movie:'🎬',watch:'▶️',download:'📥',trailer:'🎞',share:'📤',comment:'💬',rate:'⭐',request:'📝',report:'⚠️',list:'🔖',adult:'🔞',account:'👤',sub:'💎',contact:'📩',pwa:'📲',paging:'📄'};
+  box.innerHTML=ks.map(function(k){
+    var r=_liveFeed[k]||{}; if(typeof r!=='object') return '';
+    var loc=[r.city,r.country].filter(function(x){return x&&x!=='Unknown';}).join(', ');
+    var who=[loc||'Location ?', r.device||'', (r.sid||'').slice(-4)].filter(Boolean).map(liveEsc).join(' · ');
+    return '<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #1c1c1c;align-items:baseline;flex-wrap:wrap;">'
+      +'<span>'+(L[r.type]||'•')+'</span>'
+      +'<span style="flex:1;min-width:150px;"><b>'+liveEsc(r.type||'')+'</b> '+liveEsc(r.d||'')+'</span>'
+      +'<span style="color:#777;font-size:0.72rem;">'+who+' · '+liveAgo(r.ts)+'</span></div>';
+  }).join('');
+}
+function liveStop(){
+  try{ if(_liveFeedRef) _liveFeedRef.off('value'); }catch(e){}
+  try{ if(_liveRef) _liveRef.off('value'); }catch(e){}
+  _liveRef=null;
+  if(_liveTick){clearInterval(_liveTick);_liveTick=null;}
+  if(_liveStatTimer){clearInterval(_liveStatTimer);_liveStatTimer=null;}
+}
+function liveClassify(){
+  var now=Date.now(), rows=[];
+  Object.keys(_liveOnline||{}).forEach(function(sid){
+    var r=_liveOnline[sid]; if(!r||typeof r!=='object') return;
+    r=Object.assign({sid:sid},r);
+    r._online = (now-(Number(r.ts)||0)) < 120000;
+    r._watching = r.watchAt && (now-Number(r.watchAt)) < 15*60000;
+    r._dling = r.dlAt && (now-Number(r.dlAt)) < 5*60000;
+    rows.push(r);
+  });
+  return rows;
+}
+function liveRenderOnline(){
+  var rows=liveClassify();
+  var on=rows.filter(function(r){return r._online;}).length;
+  var wa=rows.filter(function(r){return r._watching;}).length;
+  var dl=rows.filter(function(r){return r._dling;}).length;
+  var set=function(id,v){var e=document.getElementById(id); if(e) e.textContent=v;};
+  set('lv-online',on); set('lv-watching',wa); set('lv-dling',dl); set('live-count',on);
+  var box=document.getElementById('lv-active'); if(!box) return;
+  var act=rows.filter(function(r){return r._online||r._watching||r._dling;});
+  act.sort(function(a,b){
+    var pa=a._watching?3:(a._dling?2:(a.key?1:0)), pb=b._watching?3:(b._dling?2:(b.key?1:0));
+    if(pa!==pb) return pb-pa;
+    return (Number(b.ts)||0)-(Number(a.ts)||0);
+  });
+  if(!act.length){ box.innerHTML='<div style="color:#666;">Abhi koi active nahi.</div>'; return; }
+  box.innerHTML=act.slice(0,200).map(function(r){
+    var badge, line;
+    if(r._watching){ badge='<span style="background:#1d4ed8;color:#fff;padding:2px 8px;border-radius:10px;font-size:0.7rem;">▶️ WATCHING</span>';
+      line='<b>'+liveEsc(liveMovieTitle(r.watchKey,r.watchTitle))+'</b> · '+liveAgo(r.watchAt); }
+    else if(r._dling){ badge='<span style="background:#b45309;color:#fff;padding:2px 8px;border-radius:10px;font-size:0.7rem;">📥 DOWNLOAD'+(r.dlQ?' '+liveEsc(r.dlQ):'')+'</span>';
+      line='<b>'+liveEsc(liveMovieTitle(r.dlKey,r.dlTitle))+'</b> · '+liveAgo(r.dlAt); }
+    else if(r.key){ badge='<span style="background:#166534;color:#fff;padding:2px 8px;border-radius:10px;font-size:0.7rem;">👁 MOVIE PAGE</span>';
+      line='<b>'+liveEsc(liveMovieTitle(r.key,r.title))+'</b>'; }
+    else { badge='<span style="background:#333;color:#ccc;padding:2px 8px;border-radius:10px;font-size:0.7rem;">🏠 BROWSING</span>'; line='Home / list'; }
+    var loc=[r.city,r.country].filter(function(x){return x&&x!=='Unknown';}).join(', ');
+    var meta=[loc||'Location ?', r.device||''].filter(Boolean).map(liveEsc).join(' · ');
+    return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #222;">'
+      +badge+'<span style="flex:1;min-width:160px;">'+line+(r.act?'<div style="color:#9ca3af;font-size:0.75rem;margin-top:2px;">'+liveEsc(r.act)+' · '+liveAgo(r.actAt)+'</div>':'')+'</span>'
+      +'<span style="color:#777;font-size:0.74rem;">'+meta+' · ping '+liveAgo(r.ts)+'</span></div>';
+  }).join('');
+}
+function liveLoadStats(manual){
+  if(!window.db) return;
+  var st=document.getElementById('lv-status'); if(manual&&st) st.textContent='⏳ Load ho raha hai…';
+  db.ref('analytics/downloads').once('value', function(s){
+    _liveDl = s.val() || {};
+    liveRenderTables();
+    _liveMsg='✅ Updated: '+new Date().toLocaleTimeString()+' · download records: '+Object.keys(_liveDl).length;
+    liveShowStatus();
+  }, function(e){ _liveMsg='❌ Downloads read error (Rules: analytics/downloads read): '+(e&&e.message||e); liveShowStatus(); liveRenderTables(); });
+  db.ref('downloadCounts').once('value', function(s){ _liveDc = s.val() || {}; liveRenderTables(); }, function(){});
+  db.ref('analytics/events').orderByKey().limitToLast(7).once('value', function(s){
+    _liveEvents = s.val() || {};
+    liveRenderDays();
+  }, function(){});
+}
+function liveRows(){
+  var out=[], seen={};
+  Object.keys(_liveDl||{}).forEach(function(key){
+    var v=_liveDl[key]; if(!v||typeof v!=='object') return;
+    var q={ '480p':+v['480p']||0, '720p':+v['720p']||0, '1080p':+v['1080p']||0, '4k':+v['4k']||0 };
+    var other=0; Object.keys(v).forEach(function(k){ if(['title','watch','lastDl','lastWatch','480p','720p','1080p','4k'].indexOf(k)<0 && typeof v[k]==='number' && v[k]<1e9) other+=v[k]; });
+    seen[key]=1;
+    out.push({ key:key, title:liveMovieTitle(key,v.title), q:q, other:other,
+      dl:q['480p']+q['720p']+q['1080p']+q['4k']+other, watch:+v.watch||0,
+      lastDl:+v.lastDl||0, lastWatch:+v.lastWatch||0 });
+  });
+  // Server se taaza downloadCounts (website har download pe badhati hai) — panel ke purane load par depend nahi
+  Object.keys(_liveDc||{}).forEach(function(key){
+    var c=Number(_liveDc[key])||0; if(c<=0) return;
+    var r=out.filter(function(x){return x.key===key;})[0];
+    if(r){ if(c>r.dl) r.dl=c; return; }
+    seen[key]=1;
+    out.push({ key:key, title:liveMovieTitle(key,''), q:{'480p':0,'720p':0,'1080p':0,'4k':0}, other:0, dl:c, watch:0, lastDl:0, lastWatch:0 });
+  });
+  // Fallback: movie ka apna downloadCount (website har download pe badhati hai) — analytics record na ho ya kam ho to ye use hota hai
+  try{ (allMovies||[]).forEach(function(m){
+    if(!m||!m.key) return;
+    var c=Number(m.downloadCount)||0; if(c<=0) return;
+    if(seen[m.key]){ var r=out.filter(function(x){return x.key===m.key;})[0]; if(r && c>r.dl) r.dl=c; return; }
+    out.push({ key:m.key, title:m.title||m.key, q:{'480p':0,'720p':0,'1080p':0,'4k':0}, other:0, dl:c, watch:0, lastDl:0, lastWatch:0 });
+  }); }catch(e){}
+  return out;
+}
+var _liveTH='style="text-align:left;padding:6px 10px;color:#888;font-weight:600;border-bottom:1px solid #2a2a2a;white-space:nowrap;"';
+var _liveTD='style="padding:7px 10px;border-bottom:1px solid #1c1c1c;white-space:nowrap;"';
+function liveRenderTables(){
+  var rows=liveRows();
+  var td=0,tw=0; rows.forEach(function(r){td+=r.dl;tw+=r.watch;});
+  var set=function(id,v){var e=document.getElementById(id); if(e) e.textContent=v;};
+  set('lv-tdl',td.toLocaleString()); set('lv-twatch',tw.toLocaleString());
+  var qd=((document.getElementById('lv-dl-q')||{}).value||'').toLowerCase().trim();
+  var qw=((document.getElementById('lv-w-q')||{}).value||'').toLowerCase().trim();
+  var dl=rows.filter(function(r){return r.dl>0 && (!qd||r.title.toLowerCase().indexOf(qd)>-1);}).sort(function(a,b){return b.dl-a.dl;});
+  var wt=rows.filter(function(r){return r.watch>0 && (!qw||r.title.toLowerCase().indexOf(qw)>-1);}).sort(function(a,b){return b.watch-a.watch;});
+  function more(kind,total,shown){ return total>shown ? '<div style="padding:8px 10px;"><button class="btn btn-s" style="font-size:0.78rem;" onclick="_liveShowAll.'+kind+'=true;liveRenderTables()">Sab dikhao ('+total+')</button></div>' : ''; }
+  var dlLim=_liveShowAll.dl?dl.length:50, wLim=_liveShowAll.w?wt.length:50;
+  var h='<table style="width:100%;border-collapse:collapse;font-size:0.8rem;"><tr><th '+_liveTH+'>#</th><th '+_liveTH+'>Movie</th><th '+_liveTH+'>Total</th><th '+_liveTH+'>480p</th><th '+_liveTH+'>720p</th><th '+_liveTH+'>1080p</th><th '+_liveTH+'>4K</th><th '+_liveTH+'>Aakhri download</th></tr>';
+  dl.slice(0,dlLim).forEach(function(r,i){
+    h+='<tr><td '+_liveTD+'>'+(i+1)+'</td><td '+_liveTD.replace('white-space:nowrap;','')+'>'+liveEsc(r.title)+'</td><td '+_liveTD+'><b style="color:#fbbf24;">'+r.dl+'</b></td><td '+_liveTD+'>'+(r.q['480p']||'')+'</td><td '+_liveTD+'>'+(r.q['720p']||'')+'</td><td '+_liveTD+'>'+(r.q['1080p']||'')+'</td><td '+_liveTD+'>'+(r.q['4k']||'')+'</td><td '+_liveTD+'>'+liveAgo(r.lastDl)+'</td></tr>';
+  });
+  h+='</table>'+(dl.length?'':'<div style="color:#666;padding:10px;">Abhi tak koi download record nahi.</div>')+more('dl',dl.length,dlLim);
+  var el=document.getElementById('lv-dl-table'); if(el) el.innerHTML=h;
+  var h2='<table style="width:100%;border-collapse:collapse;font-size:0.8rem;"><tr><th '+_liveTH+'>#</th><th '+_liveTH+'>Movie</th><th '+_liveTH+'>Online Watch</th><th '+_liveTH+'>Aakhri watch</th></tr>';
+  wt.slice(0,wLim).forEach(function(r,i){
+    h2+='<tr><td '+_liveTD+'>'+(i+1)+'</td><td '+_liveTD.replace('white-space:nowrap;','')+'>'+liveEsc(r.title)+'</td><td '+_liveTD+'><b style="color:#60a5fa;">'+r.watch+'</b></td><td '+_liveTD+'>'+liveAgo(r.lastWatch)+'</td></tr>';
+  });
+  h2+='</table>'+(wt.length?'':'<div style="color:#666;padding:10px;">Abhi tak koi watch record nahi — naya theme deploy hone ke baad yahan aana shuru hoga.</div>')+more('w',wt.length,wLim);
+  var el2=document.getElementById('lv-w-table'); if(el2) el2.innerHTML=h2;
+}
+function liveRenderDays(){
+  var days=Object.keys(_liveEvents||{}).sort().reverse();
+  var today=new Date().toISOString().slice(0,10);
+  var t=_liveEvents[today]||{};
+  var set=function(id,v){var e=document.getElementById(id); if(e) e.textContent=v;};
+  set('lv-todaydl',(+t.download_click||0).toLocaleString()); set('lv-todaywatch',(+t.watch_click||0).toLocaleString());
+  var h='<table style="width:100%;border-collapse:collapse;font-size:0.8rem;"><tr><th '+_liveTH+'>Tareekh</th><th '+_liveTH+'>Downloads</th><th '+_liveTH+'>Watch</th><th '+_liveTH+'>Movie Open</th></tr>';
+  days.forEach(function(d){ var e=_liveEvents[d]||{};
+    h+='<tr><td '+_liveTD+'>'+liveEsc(d)+'</td><td '+_liveTD+'>'+(+e.download_click||0)+'</td><td '+_liveTD+'>'+(+e.watch_click||0)+'</td><td '+_liveTD+'>'+(+e.movie_open||0)+'</td></tr>'; });
+  h+='</table>'; var el=document.getElementById('lv-days'); if(el) el.innerHTML=h;
+}
+function liveCleanup(manual){
+  if(!window.db) return;
+  try{ // activity feed: 24 ghante se purani entries hata do
+    db.ref('analytics/activity').orderByKey().limitToFirst(300).once('value', function(s){
+      var v=s.val()||{}, upd={}, cut=Date.now()-24*3600*1000, n=0;
+      Object.keys(v).forEach(function(k){ if((Number(v[k]&&v[k].ts)||0) < cut){ upd[k]=null; n++; } });
+      if(n) db.ref('analytics/activity').update(upd).catch(function(){});
+    });
+  }catch(eA){}
+  db.ref('analytics/online').once('value', function(s){
+    var upd={}, n=0, now=Date.now(), v=s.val()||{};
+    Object.keys(v).forEach(function(sid){
+      var r=v[sid]||{}; var last=Math.max(+r.ts||0,+r.watchAt||0,+r.dlAt||0);
+      if(!last || now-last > 2*3600*1000){ upd[sid]=null; n++; }
+    });
+    if(!n){ if(manual) toast('Saaf karne ko kuch nahi'); return; }
+    db.ref('analytics/online').update(upd).then(function(){ if(manual) toast('🧹 '+n+' purani entries saaf'); })
+      .catch(function(e){ if(manual) toast('❌ '+e.message,1); });
+  });
+}
+
+/* 🔍 Diagnose: website ke ANONYMOUS visitor ki tarah test writes (alag Firebase app, login nahi) — kaunsa rule block kar raha hai */
+function liveDiagnose(){
+  var out=document.getElementById('lv-diag'); if(!out) return;
+  out.innerHTML='<div style="color:#aaa;">⏳ Test chal raha hai…</div>';
+  var app, adb;
+  try{
+    app=firebase.apps.filter(function(a){return a.name==='livediag';})[0]||firebase.initializeApp(firebaseConfig,'livediag');
+    adb=app.database();
+  }catch(e){ out.innerHTML='<div style="color:#f87171;">❌ Diagnose start nahi hua: '+liveEsc(e.message)+'</div>'; return; }
+  var SV=firebase.database.ServerValue, today=new Date().toISOString().slice(0,10);
+  var mv=(allMovies||[]).filter(function(m){return m&&m.key&&typeof m.downloadCount==='number';})[0];
+  function T(label,fn){
+    return Promise.race([
+      Promise.resolve().then(fn).then(function(r){ if(r&&r.committed===false) throw new Error('transaction commit nahi hui'); return {label:label,ok:true}; }),
+      new Promise(function(res){ setTimeout(function(){res({label:label,ok:false,err:'timeout (8s)'});},8000); })
+    ]).catch(function(e){ return {label:label,ok:false,err:(e&&e.message)||String(e)}; });
+  }
+  var tests=[
+    T('Download count → downloadCounts/<movie>', function(){ return adb.ref('downloadCounts/_diag').transaction(function(c){return (c||0)+1;}); }),
+    mv ? T('Download count → movies/<movie>/downloadCount', function(){
+          return adb.ref('movies/'+mv.key+'/downloadCount').once('value').then(function(s){ return adb.ref('movies/'+mv.key+'/downloadCount').set(s.val()); }); })
+       : Promise.resolve({label:'Download count → movies/<movie>/downloadCount',ok:true,err:'skip (koi movie nahi mili)'}),
+    T('Download analytics → analytics/downloads/<movie>/720p', function(){ return adb.ref('analytics/downloads/_diag/720p').transaction(function(c){return (c||0)+1;}); }),
+    T('Aakhri download → analytics/downloads/<movie>/lastDl', function(){ return adb.ref('analytics/downloads/_diag/lastDl').set(Date.now()); }),
+    T('Online Watch → analytics/downloads/<movie>/watch', function(){ return adb.ref('analytics/downloads/_diag/watch').set(SV.increment(1)); }),
+    T('Aakhri watch → analytics/downloads/<movie>/lastWatch', function(){ return adb.ref('analytics/downloads/_diag/lastWatch').set(Date.now()); }),
+    T('Online presence → analytics/online/<session>', function(){ return adb.ref('analytics/online/_diag').update({ts:Date.now(),v:2,page:'home',country:'Test',city:'Test',device:'Test',watchAt:Date.now(),watchKey:'_diag',dlAt:Date.now(),dlKey:'_diag'}); }),
+    T('Views → views/<movie>/count', function(){ return adb.ref('views/_diag/count').transaction(function(c){return (c||0)+1;}); }),
+    T('Daily events → analytics/events/<din>/<event>', function(){ return adb.ref('analytics/events/'+today+'/_diag').transaction(function(c){return (c||0)+1;}); })
+  ];
+  Promise.all(tests).then(function(res){
+    // safai (admin account se)
+    var rm=[ 'downloadCounts/_diag','analytics/downloads/_diag','analytics/online/_diag','views/_diag','analytics/events/'+today+'/_diag' ];
+    var cleanFail=0;
+    return Promise.all(rm.map(function(p){ return db.ref(p).remove().catch(function(){cleanFail++;}); })).then(function(){
+      var bad=res.filter(function(r){return !r.ok;});
+      var h='<div class="card"><h3>🔍 Rules Test (website visitor ki tarah)</h3><div style="margin-top:8px;">';
+      res.forEach(function(r){
+        h+='<div style="padding:6px 0;border-bottom:1px solid #222;">'+(r.ok?'<span style="color:#22c55e;">✅ Allowed</span>':'<span style="color:#f87171;">❌ BLOCKED</span>')
+          +' &nbsp;'+liveEsc(r.label)+(r.err?' <span style="color:#777;">— '+liveEsc(r.err)+'</span>':'')+'</div>';
+      });
+      h+='</div><div style="margin-top:10px;color:'+(bad.length?'#fca5a5':'#86efac')+';">'
+        +(bad.length ? '⚠️ '+bad.length+' write block hai — website un cheezon ko record nahi kar sakti. Ye result (screenshot ya text) mujhe bhej dein, main Rules ka exact fix bata dunga.'
+                     : '✅ Saare writes allowed hain — rules theek hain. Ab agar data phir bhi nahi aata to naya main.js live nahi hua (status line mein "naya main.js" dekhein, Cloudflare cache purge karein).')
+        +(cleanFail?'<div style="color:#777;margin-top:4px;">(Test ki _diag entries admin se saaf nahi ho sakin — Firebase Console se analytics/*/_diag, downloadCounts/_diag, views/_diag delete kar dein.)</div>':'')
+        +'</div></div>';
+      out.innerHTML=h;
+    });
+  });
+}
+
+</script>
 </body>
 </html>
