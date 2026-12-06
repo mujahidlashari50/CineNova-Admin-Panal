@@ -1054,7 +1054,7 @@ td, th, .card, #content {
     <div class="nav-item adult-nav" id="nav-cat-hot_short_hindi" onclick="showCat('hot_short_hindi')" style="padding-left:28px;">Hot Short Movies Hindi dubbed <span class="nav-count" id="cnt-hot_short_hindi">0</span></div>
     
     <div class="nav-section-title">System</div>
-    <div class="nav-item" id="nav-googleseo" onclick="show('movies');setTimeout(function(){var e=document.getElementById('cv-google-seo-card');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},200);" style="color:#a78bfa;font-weight:700;">🔑 Google SEO Fix</div>
+    <div class="nav-item" id="nav-seocenter" onclick="show('seocenter')" style="color:#a78bfa;font-weight:800;">🚀 SEO Center <span class="nav-count" id="seo-issue-count" style="background:#7c3aed;">0</span></div>
     <div class="nav-item" id="nav-tmdb" onclick="show('tmdb')">🔍 TMDB Auto Fill</div>
     <div class="nav-item" id="nav-autoimport" onclick="show('autoimport')">🤖 Auto Import</div>
     <div class="nav-item" id="nav-livesearch" onclick="show('livesearch');setTimeout(function(){var i=document.getElementById('ls-q');if(i)i.focus();},200);" style="color:#4ade80;">🔍 Live Search</div>
@@ -1066,11 +1066,11 @@ td, th, .card, #content {
     <div class="nav-item" id="nav-pmmatch" onclick="show('pmmatch')" style="color:#60a5fa;">🎯 Playmate Match</div>
     <div class="nav-item" id="nav-posterfix" onclick="show('posterfix')" style="color:#fb923c;">🖼️ Poster Fix (TMDB)</div>
     <div class="nav-item" id="nav-playmate" onclick="show('playmate')" style="color:#60a5fa;">▶️ Playmate Upload</div>
-    <div class="nav-section-title">🤖 SEO AI Tools</div>
-    <div class="nav-item" id="nav-titlegen" onclick="show('titlegen')" style="color:#a855f7;">✨ AI Title/Meta Generator</div>
-    <div class="nav-item" id="nav-metascan" onclick="show('metascan')" style="color:#a855f7;">🔍 Meta Tag Scanner <span class="nav-count" id="ms-issue-count" style="background:#a855f7;">0</span></div>
-    <div class="nav-item" id="nav-descwriter" onclick="show('descwriter')" style="color:#06b6d4;">📝 Description Writer</div>
-    <div class="nav-item" id="nav-tmdbseo" onclick="show('tmdbseo')" style="color:#34d399;">🎬 TMDB SEO Descriptions</div>
+    <div class="nav-section-title" style="display:none">🤖 SEO AI Tools</div>
+    <div class="nav-item" id="nav-titlegen" onclick="show('titlegen')" style="display:none;color:#a855f7;">✨ AI Title/Meta Generator</div>
+    <div class="nav-item" id="nav-metascan" onclick="show('metascan')" style="display:none;color:#a855f7;">🔍 Meta Tag Scanner <span class="nav-count" id="ms-issue-count" style="background:#a855f7;">0</span></div>
+    <div class="nav-item" id="nav-descwriter" onclick="show('descwriter')" style="display:none;color:#06b6d4;">📝 Description Writer</div>
+    <div class="nav-item" id="nav-tmdbseo" onclick="show('tmdbseo')" style="display:none;color:#34d399;">🎬 TMDB SEO Descriptions</div>
     <div class="nav-section-title">Features</div>
     <div class="nav-item" id="nav-trending" onclick="show('trending')">🔥 Trending Manager</div>
     <div class="nav-item" id="nav-comingsoon" onclick="show('comingsoon');csInit();" style="color:#38bdf8;">🎬 Coming Soon <span class="nav-count" id="cs-nav-count" style="background:#38bdf8;">0</span></div>
@@ -1105,7 +1105,7 @@ td, th, .card, #content {
     <!-- DASHBOARD -->
     <div class="section active" id="sec-dashboard">
 
-      <div class="card" id="cv-google-seo-card-dash" style="margin-bottom:14px;border:1px solid rgba(167,139,250,0.4);">
+      <div class="card" id="cv-google-seo-card-dash" style="display:none;margin-bottom:14px;border:1px solid rgba(167,139,250,0.4);">
         <div style="font-weight:800;color:#c4b5fd;margin-bottom:8px;">🔑 Google SEO Fix</div>
         <button type="button" class="btn btn-p" onclick="cvBulkFixAllSeo()" style="width:100%;background:#7c3aed;">Fix SEO for All Movies</button>
       </div>
@@ -1340,7 +1340,7 @@ td, th, .card, #content {
     <!-- ALL CONTENT TABLE -->
     <div class="section" id="sec-movies">
       <div class="sec-title">🎬 All <span>Content</span></div>
-      <div class="card" id="cv-google-seo-card" style="margin-bottom:14px;border:1px solid rgba(167,139,250,0.45);background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(15,15,15,0.95));padding:16px;">
+      <div class="card" id="cv-google-seo-card" style="display:none;margin-bottom:14px;border:1px solid rgba(167,139,250,0.45);background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(15,15,15,0.95));padding:16px;">
         <div style="font-size:1.05rem;font-weight:800;color:#ddd;margin-bottom:8px;">🔑 Google SEO Fix</div>
         <p style="font-size:0.82rem;color:#c4b5fd;line-height:1.5;margin:0 0 12px;">
           Har movie ka <b>unique Title</b>, <b>Description</b>, <b>Keywords</b> aur clean <b>Slug</b> — Google Search Console requirement.
@@ -1570,6 +1570,41 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
         <!-- TRENDING MANAGER -->
     
     <!-- TMDB SEO DESCRIPTIONS -->
+    <div class="section" id="sec-seocenter">
+      <div class="sec-title">🚀 SEO <span>Center</span></div>
+      <div class="card" style="border:1px solid rgba(167,139,250,0.4);">
+        <p style="font-size:0.82rem;color:#c4b5fd;line-height:1.6;margin:0 0 12px;">Google index ke liye sab kuch yahin. <b>Safe Fix</b> sirf <b>khali ya kharab</b> Title/Description/Keywords bharta hai. <b>Purana slug kabhi nahi badalta</b> (index hua URL na toote). Sirf duplicate slug wali doosri movie ka slug badalta hai.</p>
+        <div id="seo-stats" class="stats-grid"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn btn-p" id="seo-fix-btn" onclick="seoCenterFix()" style="background:#7c3aed;flex:1;min-width:160px;">✅ Safe Fix (Sab Theek Karo)</button>
+          <button type="button" class="btn" onclick="seoCenterScan()" style="flex:1;min-width:120px;">🔄 Dobara Scan</button>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:0.8rem;color:#bbb;margin-bottom:10px;"><input type="checkbox" id="seo-fix-weak" checked/> Bohat lambe/chhote Title-Description bhi dobara banao</label>
+        <div id="seo-progress" style="font-size:0.8rem;color:#a78bfa;min-height:18px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:8px;">📋 Google Index Checklist (ek baar)</h3>
+        <ol style="font-size:0.84rem;color:#ccc;line-height:1.9;padding-left:18px;margin:0;">
+          <li>Updated worker deploy karo (503 fix wala).</li>
+          <li><a href="https://search.google.com/search-console" target="_blank" rel="noopener" style="color:#a78bfa;">Search Console</a> → <b>Sitemaps</b> → <code id="seo-sitemap-url">sitemap.xml</code> add karo <button type="button" class="btn" onclick="seoCopySitemap()" style="padding:3px 10px;font-size:0.72rem;">Copy</button></li>
+          <li><b>URL Inspection</b> mein homepage + 5-10 nayi movies daalo → <b>Request Indexing</b> dabao (roz limit hoti hai).</li>
+          <li>Har hafte <b>Pages</b> report dekho: "Crawled – not indexed" / "Duplicate" errors.</li>
+          <li>Nayi post upload ke baad yahan <b>Safe Fix</b> chalao.</li>
+        </ol>
+        <div style="font-size:0.75rem;color:#888;margin-top:10px;">Note: index hone me kuch din se hafte lag sakte hain. Google koi guarantee nahi deta.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button type="button" class="btn" onclick="show('tmdbseo')" style="flex:1;min-width:150px;">🎬 Thin Description Fix (TMDB)</button>
+          <button type="button" class="btn" onclick="show('duplicates')" style="flex:1;min-width:150px;">🔁 Duplicate Movies</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:8px;">⚠️ Problem Wali Movies <span style="font-size:0.75rem;color:#888;font-weight:400;">(pehli 40)</span></h3>
+        <div id="seo-list" style="font-size:0.82rem;"></div>
+      </div>
+    </div>
+
     <div class="section" id="sec-tmdbseo">
       <div class="sec-title">🎬 TMDB SEO <span>Descriptions</span></div>
       <div class="card" style="border-color:rgba(52,211,153,0.35);background:linear-gradient(135deg,rgba(52,211,153,0.07),rgba(0,0,0,0));margin-bottom:16px;">
@@ -2879,11 +2914,11 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
       <div class="card" style="border:1px solid rgba(56,189,248,0.35);">
         <div style="font-size:0.85rem;color:#7dd3fc;margin-bottom:12px;line-height:1.5;">
           Sirf <b>manual</b> — auto nahi. Movie page URL paste karo → Fetch → check → <b>Import</b>.<br>
-          Source: <code>https://www.mp4moviez.computer/</code> · Download resolve worker pe (mp4moviezhd) chalega.
+          Source: <code>https://www.mp4moviez.tours/</code> · Download resolve worker pe (mp4moviezhd) chalega.
         </div>
         <div class="fgg full">
           <label>Movie page URL</label>
-          <input class="fi" id="mp4z-url" placeholder="https://www.mp4moviez.computer/c61875/falling-(2026)-english-movie.html"/>
+          <input class="fi" id="mp4z-url" placeholder="https://www.mp4moviez.tours/c61875/falling-(2026)-english-movie.html"/>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
           <button type="button" class="btn btn-p" onclick="mp4zFetchOne()" id="mp4z-fetch-btn" style="background:#0284c7;">🔍 Fetch Movie</button>
@@ -2921,7 +2956,7 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
       <div class="card" style="margin-top:12px;">
         <h3 style="margin:0 0 8px;">Category page → list (optional)</h3>
         <div style="font-size:0.78rem;color:#888;margin-bottom:8px;">Category / home URL se posts list → ek select karke import.</div>
-        <input class="fi" id="mp4z-list-url" placeholder="https://www.mp4moviez.computer/3/hollywood-hindi-movies.html"/>
+        <input class="fi" id="mp4z-list-url" placeholder="https://www.mp4moviez.tours/3/hollywood-hindi-movies.html"/>
         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-s" onclick="mp4zListFetch()">📋 List Posts</button>
         </div>
@@ -2935,9 +2970,21 @@ Batman Begins | | https://dl3.example.com/480p | | https://dl3.example.com/1080p
       <!-- Step 1: Site URL -->
       <div class="card">
         <h3>Step 1 — Site / Category URL Daalo</h3>
-        <div style="color:var(--grey);font-size:0.82rem;margin-bottom:10px;">Supported: <b>HDFun.in</b> + <b>MMSHD.com</b> only. Baaki sources permanently removed. Web-series + TMDB.</div>
+        <div style="color:var(--grey);font-size:0.82rem;margin-bottom:10px;">Supported: <b>HDFun.in</b> + <b>MMSHD.com</b> + <b>Mp4Moviez</b> (mp4moviez.tours) + <b>9xflix</b> (9xflix.review). Web-series + TMDB.</div>
         
         <!-- ══ FINAL SOURCE CATEGORY BUTTONS ══ -->
+        <div style="margin:8px 0 6px;font-size:0.72rem;color:#a78bfa;text-transform:uppercase;letter-spacing:1px;font-weight:700;">9xflix.review</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn btn-s" style="padding:6px 12px;font-size:0.78rem;border-color:rgba(167,139,250,0.5);color:#a78bfa;" onclick="ffiFillUrl('https://9xflix.review/m/');">📌 Home</button>
+          <button type="button" class="btn btn-s" style="padding:6px 12px;font-size:0.78rem;border-color:rgba(167,139,250,0.5);color:#a78bfa;" onclick="ffiFillUrl('https://9xflix.review/m/hindi-movies/');">Hindi Movies</button>
+          <button type="button" class="btn btn-s" style="padding:6px 12px;font-size:0.78rem;border-color:rgba(167,139,250,0.5);color:#a78bfa;" onclick="ffiFillUrl('https://9xflix.review/m/hindi-dubbed/');">Hindi Dubbed</button>
+          <button type="button" class="btn btn-s" style="padding:6px 12px;font-size:0.78rem;border-color:rgba(167,139,250,0.5);color:#a78bfa;" onclick="ffiFillUrl('https://9xflix.review/m/web-series/');">Web Series</button>
+          <button type="button" class="btn btn-s" style="padding:6px 12px;font-size:0.78rem;border-color:rgba(167,139,250,0.5);color:#a78bfa;" onclick="ffiFillUrl('https://9xflix.review/m/dual-audio/');">Dual Audio</button>
+        </div>
+        <div style="margin:8px 0 6px;font-size:0.72rem;color:#60a5fa;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Mp4Moviez.tours</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn btn-s" style="padding:6px 12px;font-size:0.78rem;border-color:rgba(96,165,250,0.5);color:#60a5fa;" onclick="ffiFillUrl('https://www.mp4moviez.tours/');">📌 Home</button>
+        </div>
         <div style="margin:8px 0 6px;font-size:0.72rem;color:#4ade80;text-transform:uppercase;letter-spacing:1px;font-weight:700;">HDFun.in</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <button type="button" class="btn btn-s" style="padding:6px 12px;font-size:0.78rem;border-color:rgba(74,222,128,0.5);color:#4ade80;" onclick="ffiFillUrl('https://hdfun.in/');">📌 Home</button>
@@ -5774,6 +5821,7 @@ function show(name){
   if(name==='movies'){currentCatFilter='all';try{updateCfBtns();}catch(e){}setTimeout(function(){try{renderTable(allMovies||[]);}catch(e){console.error(e);}},0);}if(name==='trending'){try{trendRenderAll();}catch(e){}}if(name==='motd'){try{motdRenderCurrent();}catch(e){}}if(name==='tmdbseo'){try{tmdbSeoPreviewStats();}catch(e){}}
   if(name==='settings'){document.getElementById('sys-total').innerText=allMovies.length; tfaRenderSettings();}if(name==='protools'){try{irRefreshStatus();anRefresh();hdSchedUi();}catch(e){}}if(name==='subs'){try{subLoadSettings();subLoadRequests();}catch(e){}}
   if(name==='bulkdel'){try{bdScan();}catch(e){}}
+  if(name==='seocenter'){try{seoCenterScan();}catch(e){console.error(e);}}
   if(name==='imphistory'){try{ihRefresh();}catch(e){}}
   if(name==='deadlinks'){try{dlOnShow();}catch(e){}}
   if(name==='seasons'){try{smgrScan();}catch(e){}}
@@ -6818,7 +6866,7 @@ async function mp4zFetchOne() {
   var url = (document.getElementById('mp4z-url').value || '').trim();
   var st = document.getElementById('mp4z-status');
   if (!url || url.indexOf('mp4moviez') < 0) {
-    toast('Valid mp4moviez.computer movie URL do', 1);
+    toast('Valid mp4moviez.tours movie URL do', 1);
     return;
   }
   st.textContent = 'Fetching…';
@@ -6953,37 +7001,155 @@ async function mp4zListFetch() {
   }
 }
 
-function cvBulkFixAllSeo() {
-  if (!window.db || !allMovies || !allMovies.length) { toast('Movies load nahi hue', 1); return; }
-  if (!confirm('Google SEO fix: All ' + allMovies.length + ' movies\\n• Unique Title\\n• Unique Description\\n• Keywords\\n• Clean Slug\\n\\nContinue?')) return;
-  toast('Google SEO fixing 0/' + allMovies.length + '...');
-  var i = 0, ok = 0, fail = 0;
-  function next() {
-    if (i >= allMovies.length) {
-      toast('✅ Google SEO done: ' + ok + ' fixed · ' + fail + ' fail');
-      return;
+
+/* ═══════════ SEO CENTER (single place for all SEO work) ═══════════ */
+var _seoScanRes = null, _seoRunning = false;
+function seoEsc(x){ return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function seoIsAdultCat(m){ return /adult|philippines|hot_short|short_film/i.test(String(m.category||'')); }
+function seoLive(){
+  return (allMovies||[]).filter(function(m){
+    return m && m.key && m.title && m.published !== false && m.status !== 'draft' && !seoIsAdultCat(m);
+  });
+}
+// Worker jo URL banata hai: seoSlug || cvSlug(title)
+function seoEffSlug(m){ return m.seoSlug ? String(m.seoSlug) : tgSlugify(m.title || ''); }
+
+function seoCenterScan(){
+  var live = seoLive();
+  var groups = {};
+  live.forEach(function(m){
+    var sl = seoEffSlug(m);
+    (groups[sl] = groups[sl] || []).push(m);
+  });
+  var dupNonOwner = {}; // key -> true (duplicate slug, owner nahi)
+  Object.keys(groups).forEach(function(sl){
+    var g = groups[sl];
+    if (g.length < 2) return;
+    g.sort(function(a,b){ return (a.addedAt||0) - (b.addedAt||0); }); // sabse purani = owner
+    for (var i = 1; i < g.length; i++) dupNonOwner[g[i].key] = true;
+  });
+  var c = { total: live.length, ok: 0, noTitle: 0, noDesc: 0, noSlug: 0, dup: 0, weak: 0, thin: 0, noThumb: 0 };
+  var problems = [];
+  live.forEach(function(m){
+    var tags = [];
+    if (!m.seoTitle) { c.noTitle++; tags.push('Title missing'); }
+    else if (m.seoTitle.length > 70 || m.seoTitle.length < 20) { c.weak++; tags.push('Title length'); }
+    if (!m.seoDesc) { c.noDesc++; tags.push('Description missing'); }
+    else if (m.seoDesc.length > 165 || m.seoDesc.length < 70) { c.weak++; tags.push('Desc length'); }
+    if (!m.seoSlug) { c.noSlug++; tags.push('Slug missing'); }
+    if (dupNonOwner[m.key]) { c.dup++; tags.push('Duplicate slug'); }
+    if (!m.description || String(m.description).trim().length < 50) { c.thin++; tags.push('Thin content'); }
+    if (!m.thumbnail) { c.noThumb++; tags.push('No poster'); }
+    var hard = tags.filter(function(t){ return t !== 'Thin content' && t !== 'No poster'; });
+    if (!hard.length && tags.indexOf('Thin content') < 0 && tags.indexOf('No poster') < 0) c.ok++;
+    if (tags.length) problems.push({ m: m, tags: tags, hard: hard.length });
+  });
+  problems.sort(function(a,b){ return b.hard - a.hard || b.tags.length - a.tags.length; });
+  _seoScanRes = { c: c, dupNonOwner: dupNonOwner, groups: groups };
+
+  var box = document.getElementById('seo-stats');
+  if (box) {
+    var cards = [
+      ['Live Movies', c.total, '#fff'], ['SEO Complete', c.ok, '#22c55e'],
+      ['Title Missing', c.noTitle, '#f59e0b'], ['Desc Missing', c.noDesc, '#f59e0b'],
+      ['Slug Missing', c.noSlug, '#f59e0b'], ['Duplicate Slug', c.dup, '#ef4444'],
+      ['Weak Length', c.weak, '#fb923c'], ['Thin Content', c.thin, '#38bdf8']
+    ];
+    box.innerHTML = cards.map(function(x){
+      return '<div class="stat-card"><div class="num" style="color:'+x[2]+';">'+x[1]+'</div><div class="lbl">'+x[0]+'</div></div>';
+    }).join('');
+  }
+  var badge = document.getElementById('seo-issue-count');
+  if (badge) badge.textContent = String(c.noTitle + c.noDesc + c.noSlug + c.dup + c.weak);
+
+  var list = document.getElementById('seo-list');
+  if (list) {
+    if (!problems.length) { list.innerHTML = '<div style="color:#22c55e;">✅ Koi problem nahi mili.</div>'; }
+    else {
+      list.innerHTML = problems.slice(0, 40).map(function(p){
+        var m = p.m, url = 'https://www.cinenova.site/movie/' + encodeURIComponent(seoEffSlug(m));
+        var tg = p.tags.map(function(t){
+          var col = /Duplicate/.test(t) ? '#ef4444' : (/missing/i.test(t) ? '#f59e0b' : '#38bdf8');
+          return '<span style="background:'+col+'22;color:'+col+';border-radius:6px;padding:2px 7px;font-size:0.68rem;margin-right:4px;">'+seoEsc(t)+'</span>';
+        }).join('');
+        return '<div style="padding:9px 0;border-bottom:1px solid #222;"><div style="color:#ddd;margin-bottom:4px;">'+seoEsc(String(m.title).substring(0,80))+'</div><div>'+tg+'</div>'
+          + '<div style="margin-top:5px;font-size:0.72rem;"><a href="'+seoEsc(url)+'" target="_blank" rel="noopener" style="color:#a78bfa;">Open page</a> · '
+          + '<a href="https://www.google.com/search?q='+encodeURIComponent('site:'+url)+'" target="_blank" rel="noopener" style="color:#a78bfa;">Google me check</a></div></div>';
+      }).join('');
     }
-    var m = allMovies[i++];
-    if (!m || !m.key || !m.title) { next(); return; }
-    var title = m.title || '';
-    var seoTitle = cvBuildSeoTitlePro(title, m.year, m.language, m.category, { quality: m.quality, genre: m.genre });
-    var seoDesc = cvBuildSeoDescPro(title, m.year, m.description, m.category, m.quality);
-    var seoKeywords = cvBuildSeoKeywordsPro(title, m.year, m.language, m.category, m.quality, m.genre);
-    var seoSlug = (typeof cvBuildSeoSlug === 'function') ? cvBuildSeoSlug(title, m.year) : '';
-    var updates = {
-      seoTitle: seoTitle,
-      seoDesc: seoDesc,
-      seoKeywords: seoKeywords
-    };
-    if (seoSlug) updates.seoSlug = String(seoSlug).substring(0, 80);
-    db.ref('movies/' + m.key).update(updates).then(function() {
-      ok++;
-      if (i % 20 === 0) toast('Google SEO ' + i + '/' + allMovies.length + '...');
+  }
+  var su = document.getElementById('seo-sitemap-url'); if (su) su.textContent = 'https://www.cinenova.site/sitemap.xml';
+}
+
+function seoCopySitemap(){
+  var t = 'https://www.cinenova.site/sitemap.xml';
+  try { navigator.clipboard.writeText(t); toast('Sitemap URL copy ho gaya'); } catch(e) { prompt('Copy karo:', t); }
+}
+
+function seoCenterFix(){
+  if (_seoRunning) return;
+  if (!window.db || !allMovies || !allMovies.length) { toast('Movies load nahi hue', 1); return; }
+  seoCenterScan();
+  var weak = !!(document.getElementById('seo-fix-weak') || {}).checked;
+  var dupNon = (_seoScanRes && _seoScanRes.dupNonOwner) || {};
+  // Saare slugs (adult samet) taake naya slug kisi se na takraye
+  var used = {};
+  (allMovies||[]).forEach(function(m){ if (m && m.key) used[seoEffSlug(m)] = true; });
+  function uniqueSlug(base){
+    var sl = base, i = 2;
+    while (used[sl]) { sl = base + '-' + i; i++; }
+    used[sl] = true; return sl;
+  }
+  var jobs = [];
+  seoLive().forEach(function(m){
+    var up = {};
+    var t = m.title || '';
+    if (!m.seoTitle || (weak && (m.seoTitle.length > 70 || m.seoTitle.length < 20)))
+      up.seoTitle = cvBuildSeoTitlePro(t, m.year, m.language, m.category, { quality: m.quality, genre: m.genre });
+    if (!m.seoDesc || (weak && (m.seoDesc.length > 165 || m.seoDesc.length < 70)))
+      up.seoDesc = cvBuildSeoDescPro(t, m.year, m.description, m.category, m.quality);
+    if (!m.seoKeywords)
+      up.seoKeywords = cvBuildSeoKeywordsPro(t, m.year, m.language, m.category, m.quality, m.genre);
+    // Slug: sirf missing ho ya duplicate ka non-owner. Warna kabhi mat chhuo.
+    if (!m.seoSlug && !dupNon[m.key]) {
+      up.seoSlug = tgSlugify(t) || m.key;      // wahi URL jo abhi live hai (kuch toot'ta nahi)
+    } else if (dupNon[m.key]) {
+      var base = seoEffSlug(m);
+      var y = String(m.year || '').replace(/\D/g,'').substring(0,4);
+      if (y && base.indexOf(y) < 0) base += '-' + y;
+      up.seoSlug = uniqueSlug(base);
+    }
+    if (Object.keys(up).length) jobs.push({ key: m.key, up: up });
+  });
+  if (!jobs.length) { toast('✅ Sab SEO pehle se theek hai'); return; }
+  if (!confirm('SEO Safe Fix: ' + jobs.length + ' movies update hongi.\nPurane slug nahi badlenge (sirf khali ya duplicate).\nContinue?')) return;
+  _seoRunning = true;
+  var btn = document.getElementById('seo-fix-btn'); if (btn) btn.disabled = true;
+  var prog = document.getElementById('seo-progress');
+  var i = 0, ok = 0, fail = 0;
+  function done(){
+    _seoRunning = false; if (btn) btn.disabled = false;
+    if (prog) prog.textContent = '✅ Done: ' + ok + ' fixed · ' + fail + ' fail';
+    toast('✅ SEO Fix: ' + ok + ' fixed · ' + fail + ' fail');
+    setTimeout(function(){ try { seoCenterScan(); } catch(e){} }, 800);
+  }
+  function next(){
+    if (i >= jobs.length) { done(); return; }
+    var j = jobs[i++];
+    db.ref('movies/' + j.key).update(j.up).then(function(){
+      ok++; try { var mm = allMovies.find(function(x){ return x.key === j.key; }); if (mm) Object.assign(mm, j.up); } catch(e){}
+    }).catch(function(){ fail++; }).then(function(){
+      if (prog && i % 10 === 0) prog.textContent = 'Fixing ' + i + '/' + jobs.length + '...';
       setTimeout(next, 25);
-    }).catch(function() { fail++; setTimeout(next, 25); });
+    });
   }
   next();
 }
+
+// Purane saare "Fix SEO" buttons ab SEO Center kholte hain (purana code slug overwrite karta tha)
+function cvBulkFixAllSeo() { show('seocenter'); }
+/* ═══════════ /SEO CENTER ═══════════ */
+
 function cvBuildSeoTitlePro(title, year, language, category, extra) {
   extra = extra || {};
   var raw = String(title || '').trim();
@@ -13775,9 +13941,9 @@ function _ffiFetch(url, cb) {
 
 // ── Step 1: Fetch post links from site ──
 function ffiIsRealPostUrl(u, siteUrl) {
-  // PERMANENT: only hdfun.in + mmshd.com posts
+  // Allowed sources: hdfun.in + mmshd.com + mp4moviez (any current TLD, e.g. mp4moviez.tours)
   var _chk = String(u||'') + ' ' + String(siteUrl||'');
-  if (!/hdfun\.in|mmshd\.com/i.test(_chk)) return false;
+  if (!/hdfun\.in|mmshd\.com|mp4moviez|9xflix/i.test(_chk)) return false;
   if (/letsporn\.com|filmyzilla/i.test(String(u||'')) || /letsporn\.com|filmyzilla/i.test(String(siteUrl||''))) return false;
 
   if (!u || typeof u !== 'string') return false;
@@ -13855,7 +14021,7 @@ function ffiIsRealPostUrl(u, siteUrl) {
   // 9xflix — /m/slug/ not listing pages
   if (/9xflix/i.test(host) || /9xflix/i.test(siteUrl || '')) {
     if (/\/m\/page\/\d+/i.test(u)) return false;
-    if (/\/m\/(hindi-movies|web-series|adult-movies|dual-audio|category)\/?$/i.test(u)) return false;
+    if (/\/m\/(hindi-movies|web-series|adult-movies|dual-audio|epic-collections|hindi-dubbed|category|dmca|privacy-policy|contact-us|how-to-download-from-9xflix)\/?$/i.test(u)) return false;
     return /\/m\/[a-z0-9][a-z0-9\-]{3,}\/?$/i.test(u);
   }
   // KatDrama
@@ -14509,11 +14675,10 @@ function ffiFetchPosts() {
   var btn      = document.getElementById('ffi-fetch-btn');
   var maxPages = parseInt((document.getElementById('ffi-pages')||{}).value) || 3;
 
-  // PERMANENT: sirf HDFun + MMSHD
   function ffiIsAllowedSite(u) {
     var s = String(u || '').toLowerCase();
-    // PERMANENT: sirf HDFun.in + MMSHD.com
-    return /hdfun\.in|mmshd\.com/i.test(s);
+    // HDFun.in + MMSHD.com + Mp4Moviez (domain keeps changing TLD — match generically)
+    return /hdfun\.in|mmshd\.com|mp4moviez|9xflix/i.test(s);
   }
 
   // 3 category URLs ek sath
@@ -14529,10 +14694,10 @@ function ffiFetchPosts() {
   var blocked = siteUrls.filter(function(s){ return !ffiIsAllowedSite(s); });
   siteUrls = siteUrls.filter(function(s){ return ffiIsAllowedSite(s); });
   if (blocked.length) {
-    toast('⏭ Sirf HDFun / MMSHD allowed — ' + blocked.length + ' URL skip', 1);
+    toast('⏭ Sirf HDFun / MMSHD / Mp4Moviez / 9xflix allowed — ' + blocked.length + ' URL skip', 1);
   }
   if (!siteUrls.length) {
-    toast('❌ Kam az kam 1 HDFun / MMSHD category URL daalo!', 1);
+    toast('❌ Kam az kam 1 HDFun / MMSHD / Mp4Moviez / 9xflix category URL daalo!', 1);
     return;
   }
 
@@ -14987,6 +15152,7 @@ function ffiRenderPosts() {
     'hdfun.in': '#4ade80',
     'mmshd.com': '#f472b6',
     '9xflix.spa': '#60a5fa',
+'9xflix.review': '#a78bfa',
     'letsporn.com': '#fb7185'
   };
 
@@ -15309,8 +15475,14 @@ function ffiStartImport() {
 
     // Fetch post page
     p.url = ffiNormalizeUrl(p.url);
-    _ffiFetch(p.url, function(html) {
+    var _ss9Done = false, _ss9List = null;
+    _ffiFetch(p.url, function _ffiPostCb(html) {
       if (itemFinished) return;
+      if (html && !_ss9Done && /9xflix/i.test(p.url || '')) {
+        _ss9Done = true;
+        ffiResolve9xScreens(html, function(list) { _ss9List = list; _ffiPostCb(html); });
+        return;
+      }
       if (!html) {
         if (!finishItemOk()) return;
         err++;
@@ -15322,6 +15494,7 @@ function ffiStartImport() {
 
       // Parse data from page
       var data = ffiParsePage(html, p.url);
+      if (_ss9List && _ss9List.length) data.screenshots = _ss9List.slice(0, 4);
       if (!data.title) data.title = p.title;
       // Prefer title that keeps Season/Episode numbers (series posts)
       (function preferSeriesTitle() {
@@ -16472,6 +16645,33 @@ function ffiStartImport() {
           }
         }
 
+        // ══ 9xflix: SIRF Indishare (Fast Cloud) link — gofile/pixeldrain/sendnow/page URL kuch nahi ══
+        if (is9xPost) {
+          (function onlyIndishare() {
+            var isIndi = function(u) { return /^https?:\/\/(?:[a-z0-9-]+\.)?(?:indishare\.info|indi-share\.com)\//i.test(String(u || '')); };
+            ['gofileId','gofileUrl','gofileLinks','pixeldrainUrl','pixeldrainId','pixeldrainListId','pixeldrainListUrl','pixeldrainLinks','vlcUrl'].forEach(function(k) { delete obj[k]; });
+            ['download480p','download720p','download1080p','download4k'].forEach(function(k) { if (obj[k] && !isIndi(obj[k])) delete obj[k]; });
+            var hasEp = false;
+            if (obj.episodes && obj.episodes.length) {
+              obj.episodes.forEach(function(e) {
+                ['dl480','dl720','dl1080','download480p','download720p','download1080p','videoSourceUrl'].forEach(function(k) { if (e && e[k] && !isIndi(e[k])) delete e[k]; });
+                if (e && (e.dl480 || e.dl720 || e.dl1080 || e.download480p || e.download720p || e.download1080p || e.videoSourceUrl)) hasEp = true;
+              });
+            }
+            var best = obj.download1080p || obj.download720p || obj.download480p || obj.download4k || '';
+            if (!best && hasEp) {
+              var e0 = obj.episodes.filter(function(e) { return e; })[0] || {};
+              best = e0.dl1080 || e0.download1080p || e0.dl720 || e0.download720p || e0.dl480 || e0.download480p || e0.videoSourceUrl || '';
+            }
+            if (best) { obj.dlSourceUrl = best; obj.videoSourceUrl = best; }
+            else if (!isIndi(obj.dlSourceUrl)) { delete obj.dlSourceUrl; delete obj.videoSourceUrl; }
+            if (!best && !hasEp) {
+              obj.published = false; obj.isDraft = true; obj.status = 'draft';
+              obj.draftReason = '9xflix: Indishare Fast Cloud link nahi mila';
+            }
+          })();
+        }
+
         _ffiReviewQueue.push({ obj: obj, link: data.download_link || '', size: data.size || obj.size || '', checked: true });
         // HDFun Auto: same enrich as manual → seedha Firebase
         if (typeof _hdautoMode !== 'undefined' && _hdautoMode && obj) {
@@ -17395,6 +17595,65 @@ function applyCategoryDefaults(obj) {
   return obj;
 }
 
+
+// ── 9xflix: "See Screenshots Here" gallery link → REAL screenshot image URLs (async) ──
+function ffiResolve9xScreens(html, cb) {
+  var finished = false;
+  function done(list) { if (finished) return; finished = true; try { cb(list || []); } catch (e) {} }
+  try {
+    var h9 = String(html || '').split(/You\s*May\s*Also|Related\s*(?:Movies?|Posts?)|More\s*Like\s*This/i)[0];
+    var links = [];
+    function addLink(u) {
+      u = String(u || '').replace(/&amp;/g, '&').trim();
+      if (!/^https?:\/\//i.test(u)) return;
+      if (/9xflix|telegram|t\.me|whatsapp|facebook|twitter|instagram|youtube|indishare|indi-share|gofile|pixeldrain|dmca|wp-content|\.css|\.js(\?|$)/i.test(u)) return;
+      if (links.indexOf(u) === -1) links.push(u);
+    }
+    // anchors whose own text/nearby text says Screenshot(s)
+    var aRe = /<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi, m;
+    while ((m = aRe.exec(h9)) !== null) {
+      var txt = (m[2] || '').replace(/<[^>]+>/g, ' ');
+      var before = h9.substring(Math.max(0, m.index - 120), m.index).replace(/<[^>]+>/g, ' ');
+      if (/screen\s*-?\s*shots?/i.test(txt) || /screen\s*-?\s*shots?\s*(?:here|:)?\s*$/i.test(before)) addLink(m[1]);
+    }
+    // any indiworlds gallery link sitting right next to the word "Screenshot"
+    var nRe = /screen\s*-?\s*shots?[\s\S]{0,300}?href\s*=\s*["'](https?:\/\/img\.indiworlds\.com\/[A-Za-z0-9]+)["']/i;
+    var nm = h9.match(nRe); if (nm) addLink(nm[1]);
+    if (!links.length) return done([]);
+    links = links.slice(0, 4);
+
+    var out = [];
+    var pending = links.length;
+    var timer = setTimeout(function() { done(out); }, 20000);
+    function oneDone() { if (--pending <= 0) { clearTimeout(timer); done(out); } }
+    function pushImg(u) {
+      u = String(u || '').replace(/&amp;/g, '&').trim();
+      if (!/^https?:\/\//i.test(u)) return;
+      if (/logo|icon|avatar|favicon|emoji|sprite|9xflix/i.test(u)) return;
+      if (out.indexOf(u) === -1) out.push(u);
+    }
+    links.forEach(function(L) {
+      if (/\.(?:jpe?g|png|webp)(\?|$)/i.test(L)) { pushImg(L); return oneDone(); }
+      var idm = L.match(/img\.indiworlds\.com\/([A-Za-z0-9]+)/i);
+      _ffiFetch(L, function(gh) {
+        try {
+          var found = 0;
+          if (gh) {
+            var og = gh.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+                     gh.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+            var reS = /(?:src|data-src|href|content)\s*=\s*["'](https?:\/\/[^"']*(?:storage\.indiworlds\.com|indiworlds\.com\/images|ibb\.co|imgbb|postimg|imgur)[^"']*\.(?:jpe?g|png|webp)[^"']*)["']/gi, im;
+            var cand = [];
+            if (og) cand.push(og[1]);
+            while ((im = reS.exec(gh)) !== null) cand.push(im[1]);
+            cand.forEach(function(u) { var b = out.length; pushImg(u); if (out.length > b) found++; });
+          }
+          if (!found && idm) pushImg('https://storage.indiworlds.com/images/' + idm[1] + '.webp');
+        } catch (e) {}
+        oneDone();
+      });
+    });
+  } catch (e) { done([]); }
+}
 
 function ffiParsePage(html, srcUrl) {
   var data = {};
